@@ -1171,6 +1171,9 @@ function updateItipoGrupoSelect(){
   var cur=sel.value;
   var agr=agruparPorTipo(INST_LIST);
   var grupos=agr.orden.map(function(clave){return agr.display[clave];}).sort();
+  // Los Split Muro (lo mas vendido) van primero, justo despues de "Selecciona".
+  var esSM=function(g){return g.trim().toLowerCase().indexOf("split muro")===0;};
+  grupos=grupos.filter(esSM).concat(grupos.filter(function(g){return !esSM(g);}));
   var html='<option value="">— Selecciona —</option>';
   grupos.forEach(function(g){html+='<option value="'+esc(g)+'">'+esc(g)+'</option>';});
   sel.innerHTML=html;
