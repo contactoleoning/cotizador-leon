@@ -352,7 +352,32 @@ textarea.adm-tipo-nom{flex:1 1 140px;min-width:0;background:transparent;border:n
 .btn:hover{filter:brightness(1.07)}
 .btn:active{transform:scale(.98)}
 input,select,textarea{transition:border-color .18s,box-shadow .18s}
+
+/* ── Tema claro (fondo blanco): se activa con el boton del encabezado ── */
+html[data-tema="claro"]{
+  color-scheme:light;
+  --bg:#f3f4f7;--bg2:#ffffff;--bg3:#eceef3;--brd:#d5d8e0;--brd2:#bcc1cc;
+  --txt:#16181d;--txt2:#454b58;--txt3:#6b7280;
+  --acc:#24457a;--acc2:#3a5f99;--grn:#1d8a4a;--barra:#2a9a58;--cy:#c2620f;--blu:#2d6fc4;--red:#c93838;
+}
+html[data-tema="claro"] select option{background:#fff;color:#16181d}
+html[data-tema="claro"] [style*="background:var(--acc)"],
+html[data-tema="claro"] .bmov:hover:not(:disabled){color:#fff!important}
+html[data-tema="claro"] .pc:hover{background:#e3ebf8}
+html[data-tema="claro"] .pc.sel{background:#dbe6f7}
+html[data-tema="claro"] .card{box-shadow:0 1px 3px rgba(20,30,50,.07)}
+html[data-tema="claro"] .badd,html[data-tema="claro"] #totbar button,html[data-tema="claro"] .act-ok,html[data-tema="claro"] .paso-ok .paso-n,html[data-tema="claro"] .tipoinm-box{color:#fff}
+html[data-tema="claro"] .gl.adm-tipo{color:var(--txt)}
+html[data-tema="claro"] .tipoinm-opt.sel,html[data-tema="claro"] .adm-r:hover{background:#dbe6f7}
+html[data-tema="claro"] #totbar{box-shadow:0 -6px 20px rgba(20,30,50,.12)}
+.htema{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;background:var(--bg3);border:2px solid var(--brd);color:var(--txt2);border-radius:50%;cursor:pointer;font-size:16px;line-height:1;transition:color .18s,border-color .18s}
+.htema:hover{color:var(--acc);border-color:var(--acc)}
+.htema:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </style>
+<script>
+// Tema claro/oscuro: se aplica antes de pintar para que no haya parpadeo.
+try{if(localStorage.getItem("cot_tema")==="claro")document.documentElement.setAttribute("data-tema","claro");}catch(e){}
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <!-- Firebase App Check: certifica ante Firebase que las peticiones vienen de
@@ -383,7 +408,10 @@ input,select,textarea{transition:border-color .18s,box-shadow .18s}
     <span id="sync-dot" style="width:9px;height:9px;border-radius:50%;background:#888;display:inline-block;transition:background .4s"></span>
     <span id="sync-lbl">conectando...</span>
   </div>
-  <button class="hsalir" id="btnsalir" onclick="cerrarSesion()" title="Cerrar sesión" aria-label="Cerrar sesión">Salir</button>
+  <div style="display:flex;align-items:center;gap:8px">
+    <button type="button" class="htema" id="btntema" onclick="alternarTema()" title="Cambiar entre fondo oscuro y blanco" aria-label="Cambiar entre fondo oscuro y blanco">☀</button>
+    <button class="hsalir" id="btnsalir" onclick="cerrarSesion()" title="Cerrar sesión" aria-label="Cerrar sesión">Salir</button>
+  </div>
 </header>
 <div class="tabwrap"><nav class="tabs">
   <div class="tab act" id="tab-cot" data-tab="cot">CREAR COTIZACIÓN</div>
@@ -6943,6 +6971,18 @@ function initInfo() {
 
 
 
+function alternarTema(){
+  var r=document.documentElement,claro=r.getAttribute("data-tema")!=="claro";
+  if(claro)r.setAttribute("data-tema","claro");else r.removeAttribute("data-tema");
+  try{localStorage.setItem("cot_tema",claro?"claro":"oscuro");}catch(e){}
+  pintarBotonTema();
+}
+function pintarBotonTema(){
+  var claro=document.documentElement.getAttribute("data-tema")==="claro";
+  var b=document.getElementById("btntema");if(b)b.textContent=claro?"☾":"☀";
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",claro?"#ffffff":"#0b0b0d");
+}
+pintarBotonTema();
 function toggleSec(hdr){
   var body=hdr.nextElementSibling;
   var arrow=hdr.querySelector('.sec-arrow');
