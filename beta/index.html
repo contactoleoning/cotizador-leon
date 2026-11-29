@@ -1179,14 +1179,11 @@ function updateTiposelOptions(){
   var agr=agruparPorTipo(CAT);
   var tipos=agr.orden.map(function(clave){return agr.display[clave];}).sort();
   var prio=tipos.filter(function(t){return t.trim().toLowerCase()===TIPO_PRIORITARIO.toLowerCase();})[0];
-  var html='';
+  var html='<option value="">Todos</option>';
   if(prio)html+='<option value="'+esc(prio)+'">'+esc(prio)+'</option>';
-  html+='<option value="">Todos</option>';
   tipos.forEach(function(t){if(t!==prio)html+='<option value="'+esc(t)+'">'+esc(t)+'</option>';});
   sel.innerHTML=html;
-  if(tipos.indexOf(cur)!==-1||cur==="")sel.value=cur;
-  // Primera vez con catalogo: queda elegido el tipo mas vendido; despues se respeta lo que elija.
-  if(prio&&!tipoInicialAplicado){tipoInicialAplicado=true;sel.value=prio;}
+  if(tipos.indexOf(cur)!==-1)sel.value=cur;
 }
 
 // Datos de la empresa que aparecen en el encabezado y el pie de página (banco)
@@ -1244,8 +1241,8 @@ function renderEmpresaAdmin(){
 var BTU_LABELS={7:"7.000 BTU — 10 a 14 m²",9:"9.000 BTU — 15 a 18 m²",12:"12.000 BTU — 20 a 25 m²",18:"18.000 BTU — 30 a 35 m²",21:"21.000 BTU — 30 a 40 m²",22:"22.000 BTU — 40 a 50 m²",24:"24.000 BTU — 40 a 50 m²",27:"27.000 BTU — 40 a 50 m²",36:"36.000 BTU — 60 m² o más"};
 // El BTU puede venir abreviado (9) o completo (9000): se normaliza para hallar su etiqueta.
 function btuLabel(b){var n=parseFloat(b)||0;if(n>=1000)n=n/1000;return BTU_LABELS[n]||fmtBtu(b);}
-// Tipo de equipo mas vendido: va primero en la lista y queda elegido al empezar.
-var TIPO_PRIORITARIO="Split Muro",tipoInicialAplicado=false;
+// Tipo de equipo mas vendido: va justo debajo de "Todos", que es lo que aparece elegido al empezar.
+var TIPO_PRIORITARIO="Split Muro";
 // El título del tipo "Multisplit" ahora es editable en el admin; si alguien lo
 // escribe con espacio ("Multi Split") esta comparación no debe dejar de
 // reconocerlo, o el selector Interior/Exterior desaparece silenciosamente.
@@ -4119,7 +4116,7 @@ function nuevaCotizacion(){
   document.querySelectorAll(".pc").forEach(function(c){c.classList.remove("sel");});
   if(el("btnag"))el("btnag").style.display="none";
   if(el("rowcant"))el("rowcant").style.display="none";
-  poner("cantequipo","1");poner("tiposel",TIPO_PRIORITARIO);
+  poner("cantequipo","1");poner("tiposel","");
   if(typeof updateBtuselOptions==="function")updateBtuselOptions();
   poner("btusel","");poner("marcasel","");
   if(el("prodlista"))el("prodlista").innerHTML="";
