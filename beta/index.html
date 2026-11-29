@@ -1241,7 +1241,7 @@ function renderEmpresaAdmin(){
     +'</div>';
 }
 
-var BTU_LABELS={7:"7.000 BTU — 10 a 14 m²",9:"9.000 BTU — 15 a 18 m²",12:"12.000 BTU — 20 a 25 m²",18:"18.000 BTU — 30 a 35 m²",21:"21.000 BTU — 30 a 40 m²",22:"22.000 BTU — 40 a 50 m²",24:"24.000 BTU — 40 a 50 m²",27:"27.000 BTU — 40 a 45 m²",36:"36.000 BTU — 60 m² o más"};
+var BTU_LABELS={7:"7.000 BTU — 10 a 14 m²",9:"9.000 BTU — 15 a 18 m²",12:"12.000 BTU — 20 a 25 m²",18:"18.000 BTU — 30 a 35 m²",21:"21.000 BTU — 30 a 40 m²",22:"22.000 BTU — 40 a 50 m²",24:"24.000 BTU — 40 a 50 m²",27:"27.000 BTU — 40 a 50 m²",36:"36.000 BTU — 60 m² o más"};
 // El BTU puede venir abreviado (9) o completo (9000): se normaliza para hallar su etiqueta.
 function btuLabel(b){var n=parseFloat(b)||0;if(n>=1000)n=n/1000;return BTU_LABELS[n]||fmtBtu(b);}
 // Tipo de equipo mas vendido: va primero en la lista y queda elegido al empezar.
