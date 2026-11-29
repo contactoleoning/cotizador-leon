@@ -192,7 +192,7 @@ select option{background:#161619;color:var(--txt)}
 .pgrp-h .pm{margin:6px 0 10px}
 .pgrp .pc-prov+.pc-prov{margin-top:8px}
 .bcmp{background:#3a2d12;color:var(--cy);border:1px solid #6b4f1c}
-.bpais{background:#2a2540;color:#d3c8ff;border:1px solid #4a4170}
+.bpais{background:#3a3160;color:#ece6ff;border:1px solid #7d6fc4;font-size:15px}
 .adm-origen{background:#1a2030;align-items:stretch!important}
 .pc-prov{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px}
 .pc-prov-l{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -217,7 +217,7 @@ select option{background:#161619;color:var(--txt)}
 .act-ok{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;background:var(--grn);color:#0b0b0d;border-radius:6px;font-size:16px;font-weight:900;line-height:1}
 .tag-ago{display:inline-block;background:var(--red);color:#fff;font-size:12px;font-weight:800;letter-spacing:.08em;padding:3px 10px;border-radius:20px;text-decoration:none}
 /* ── Administrador: títulos que agrupan equipos ── */
-.gl.adm-tipo{font-size:19px;font-weight:800;letter-spacing:.1em;margin:32px 0 12px;padding:13px 16px;background:var(--bg3);border:1px solid var(--brd2);border-left:7px solid var(--acc);border-radius:var(--rs);color:#fff;border-bottom:1px solid var(--brd2)}
+.gl.adm-tipo{font-size:19px;font-weight:800;letter-spacing:.1em;margin:32px 0 12px;padding:13px 16px;background:var(--bg3);border:1px solid var(--brd2);border-left:7px solid var(--acc);border-radius:var(--rs);color:var(--txt);border-bottom:1px solid var(--brd2)}
 .adm-eq{margin:10px 0 0;border:1px solid var(--brd2);border-left:5px solid var(--blu);border-radius:var(--rs);background:var(--bg2);overflow:hidden}
 .adm-eq-h{display:flex;justify-content:space-between;align-items:center;padding:15px 14px;cursor:pointer;user-select:none;gap:8px}
 .adm-eq.open .adm-eq-h{background:#1b2735;border-bottom:1px solid var(--brd2)}
@@ -348,6 +348,19 @@ html[data-tema="claro"] .card{box-shadow:0 1px 3px rgba(20,30,50,.07)}
 html[data-tema="claro"] .badd,html[data-tema="claro"] #totbar button,html[data-tema="claro"] .act-ok,html[data-tema="claro"] .paso-ok .paso-n,html[data-tema="claro"] .tipoinm-box{color:#fff}
 html[data-tema="claro"] .gl.adm-tipo{color:var(--txt)}
 html[data-tema="claro"] .tipoinm-opt.sel,html[data-tema="claro"] .adm-r:hover{background:#dbe6f7}
+html[data-tema="claro"] .bdel{background:#fdecec}
+html[data-tema="claro"] .bcmp,html[data-tema="claro"] .adm-warn{background:#fff3df;border-color:#e0b36a}
+html[data-tema="claro"] .bpais{background:#eee9fb;color:#3a2f78;border-color:#a79bdc}
+html[data-tema="claro"] .adm-origen{background:#eef1f8}
+html[data-tema="claro"] .tag-barato,html[data-tema="claro"] .tag-act{background:#e4f6ea}
+html[data-tema="claro"] .pc-prov.sel{background:#e4f6ea}
+html[data-tema="claro"] .pc-ago{background:#fdecec;border-color:#e0a3a3}
+html[data-tema="claro"] .pc-ago:hover,html[data-tema="claro"] .btn-ago:hover{background:#f9d9d9}
+html[data-tema="claro"] .pc-ago.sel,html[data-tema="claro"] .pc-prov.pc-ago.sel{background:#f9d9d9}
+html[data-tema="claro"] .adm-eq.open .adm-eq-h{background:#e8eef8}
+html[data-tema="claro"] .adm-eq .ai.ai-ago{background:#fdecec}
+html[data-tema="claro"] #borrador-aviso{background:#fff3df}
+html[data-tema="claro"] .mg-aviso{background:#fdecec}
 html[data-tema="claro"] #totbar{box-shadow:0 -6px 20px rgba(20,30,50,.12)}
 .htema{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;background:var(--bg3);border:2px solid var(--brd);color:var(--txt2);border-radius:50%;cursor:pointer;font-size:16px;line-height:1;transition:color .18s,border-color .18s}
 .htema:hover{color:var(--acc);border-color:var(--acc)}
@@ -1463,9 +1476,26 @@ function origenEq(p){
 function origenChipsHtml(p){
   var o=origenEq(p),h="";
   var tip=o.nota?' title="'+esc(o.nota)+'"':'';
-  if(o.hecho)h+='<span class="bdg bpais"'+tip+'>Hecho en · '+esc(o.hecho)+'</span>';
-  if(o.marca)h+='<span class="bdg bpais"'+tip+'>Marca · '+esc(o.marca)+'</span>';
+  if(o.hecho)h+='<span class="bdg bpais"'+tip+'>🌎 Hecho en · '+esc(o.hecho)+'</span>';
+  if(o.marca)h+='<span class="bdg bpais"'+tip+'>🏷 Marca · '+esc(o.marca)+'</span>';
   return h;
+}
+// Origen de la linea de un equipo del presupuesto: se lee del catalogo vigente por cod
+// (asi lo editado en el administrador manda) y devuelve {marca,hecho} o null.
+function origenLinea(p){
+  if(!p||!p.esEquipo||!p.cod)return null;
+  var fila=CAT.find(function(x){return x.id===p.cod;});
+  if(!fila)return null;
+  var o=origenEq(fila);
+  if(!o.marca&&!o.hecho)return null;
+  return o;
+}
+function origenLineaTexto(p){
+  var o=origenLinea(p);if(!o)return "";
+  var t=[];
+  if(o.marca)t.push("Marca: "+o.marca);
+  if(o.hecho)t.push("Fabricado en: "+o.hecho);
+  return t.join(" · ");
 }
 function tarjetaEquipoHtml(p,marca){
   var n=pvN(p),ago=esAgotado(p),cls=ago?" pc-ago":"";
@@ -1839,7 +1869,7 @@ function renderListaAdmin(ns){
   var si='width:100%;background:var(--bg3);border:2px solid var(--brd2);border-radius:var(--rs);padding:8px 10px;font-size:14px;color:var(--txt);font-family:\'DM Sans\',sans-serif;box-sizing:border-box';
   var sa='width:100%;background:var(--bg3);border:2px solid var(--acc);border-radius:var(--rs);padding:8px 10px;font-size:14px;color:var(--txt);font-family:\'DM Sans\',sans-serif;box-sizing:border-box';
   var btnUp='background:#1a3a5c;border:2px solid var(--blu);color:var(--blu);border-radius:var(--rs);padding:7px 14px;cursor:pointer;font-size:13px;font-weight:700;white-space:nowrap';
-  var tituloInput='background:transparent;border:none;border-bottom:1px dashed var(--brd2);font-family:\'DM Sans\',sans-serif;font-size:18px;padding:2px 2px;outline:none;font-weight:800;color:#fff;flex:1 1 240px;min-width:0';
+  var tituloInput='background:transparent;border:none;border-bottom:1px dashed var(--brd2);font-family:\'DM Sans\',sans-serif;font-size:18px;padding:2px 2px;outline:none;font-weight:800;color:var(--txt);flex:1 1 240px;min-width:0';
   var agr=agruparPorTipo(cfg.get()),grupos=agr.grupos,orden=agr.orden;
 
   var html='<div style="font-size:14px;color:var(--txt2);margin-bottom:14px;padding:10px 12px;background:var(--bg3);border-radius:var(--rs)">'+d.intro+'</div>';
@@ -3169,6 +3199,7 @@ function renderCarrito(){
     return '<div class="ci"><div style="flex:1;min-width:0">'
       +'<div style="font-size:18px;font-weight:700;color:var(--txt)">'+p.desc+cantLabel+'</div>'
       +'<div style="font-size:15px;color:var(--txt2);margin-top:3px">'+p.tipo+cantDesc+provLinea+'</div>'
+      +(origenLineaTexto(p)?'<div style="font-size:15px;font-weight:700;color:var(--txt);margin-top:3px">🌎 '+esc(origenLineaTexto(p))+'</div>':'')
       +(disc>0?'<div style="font-size:15px;font-weight:700;color:var(--cy);margin-top:3px">Descuento −'+disc+'% · −'+fmt(p.neto*cant*disc/100)+' neto</div>':'')
       +'</div>'
       +'<div style="display:flex;align-items:center;gap:8px">'
@@ -3250,7 +3281,7 @@ function armarPDF(){
     var subtotal=Math.round(p.neto*c*(1-d/100));
     return "<tr>"
       +"<td style='"+TC+"'>"+c+"</td>"
-      +"<td style='"+TL+"'>"+p.desc+"</td>"
+      +"<td style='"+TL+"'>"+p.desc+(origenLineaTexto(p)?"<div style='font-size:9px;color:#444;margin-top:2px'>"+esc(origenLineaTexto(p))+"</div>":"")+"</td>"
       +"<td style='"+TC+"'>$ "+unitNet.toLocaleString("es-CL")+"</td>"
       +"<td style='"+TC+"'>"+(d>0?"<b>"+d+" %</b><div style='font-size:8px;color:#555'>-$ "+Math.round(p.neto*c*d/100).toLocaleString("es-CL")+"</div>":"—")+"</td>"
       +"<td style='"+TC+"'>$ "+subtotal.toLocaleString("es-CL")+"</td>"
@@ -6361,7 +6392,7 @@ function renderAdmin(){
       html+='<div class="adm-eq'+(isOpen?' open':'')+(nAgo===items.length?' adm-eq-ago':'')+'">'
         +'<div class="adm-eq-h" onclick="toggleEqGroup(\''+keyEsc+'\')">'
         +'<div style="min-width:0;flex:1;display:flex;align-items:center;flex-wrap:wrap;gap:4px">'
-        +'<input type="text" value="'+esc(marca)+'" data-ids="'+idsAttr+'" data-campo="marca" onclick="event.stopPropagation()" onchange="renombrarGrupo(this.dataset.ids.split(\',\'),this.dataset.campo,this.value)" style="'+tituloInput+';font-weight:800;color:#fff;width:'+(marca.length+4)+'ch;max-width:100%">'
+        +'<input type="text" value="'+esc(marca)+'" data-ids="'+idsAttr+'" data-campo="marca" onclick="event.stopPropagation()" onchange="renombrarGrupo(this.dataset.ids.split(\',\'),this.dataset.campo,this.value)" style="'+tituloInput+';font-weight:800;color:var(--txt);width:'+(marca.length+4)+'ch;max-width:100%">'
         +'<input type="text" value="'+esc(modelo)+'" data-ids="'+idsAttr+'" data-campo="modelo" onclick="event.stopPropagation()" onchange="renombrarGrupo(this.dataset.ids.split(\',\'),this.dataset.campo,this.value)" style="'+tituloInput+';font-weight:600;color:var(--txt);margin-right:6px;width:'+(modelo.length+4)+'ch;max-width:100%">'
         +'<span style="font-size:12px;color:var(--txt3)">— '+items.length+' BTU: '+btus+'</span>'
         +(nAgo?'<span class="adm-ago-chip">'+(nAgo===items.length?'AGOTADO':nAgo+(nAgo===1?' agotado':' agotados'))+'</span>':'')
