@@ -7374,8 +7374,7 @@ if("serviceWorker" in navigator){
         setTimeout(refrescar,0);
       };
     });
-    // El primer paso parte abierto
-    if(cards[0]&&!abierto(cards[0]))toggleSec(cards[0].querySelector(".sec-hdr"));
+    // Al abrir el cotizador todos los pasos parten cerrados (se abre uno tocando su titulo).
     // Siempre que cambie el carrito se vuelve a pintar el resumen
     var orig=window.renderCarrito;
     window.renderCarrito=function(){var r=orig.apply(this,arguments);refrescar();return r;};
