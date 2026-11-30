@@ -292,6 +292,17 @@ textarea.adm-tipo-nom{flex:1 1 140px;min-width:0;background:transparent;border:n
 .mg-aviso{font-size:14px;font-weight:700;color:var(--red);background:#3a1015;border:2px solid var(--red);border-radius:var(--rs);padding:10px 12px;margin-bottom:8px}
 .mg-fila{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13.5px;color:var(--txt2)}
 .mg-fila b{color:var(--txt)}
+/* Aviso interno de descuentos (v36): solo en pantalla, nunca en el PDF */
+.dsc-l{font-size:15px;font-weight:700;color:var(--cy);margin-top:3px}
+.dsc-s{font-size:13.5px;font-weight:600;color:var(--txt2);margin-top:2px}
+.mg-desc{border:2px dashed var(--cy);background:var(--bg3);border-radius:var(--rs);padding:10px 12px;margin-bottom:8px;font-size:14px;color:var(--txt)}
+.mg-desc-t{font-size:12px;font-weight:800;color:var(--cy);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+.mg-desc-f{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.mg-desc-f span:last-child{font-weight:700;text-align:right;white-space:nowrap}
+.mg-desc-n{font-size:12.5px;color:var(--txt2);margin:-1px 0 4px}
+.mg-desc-tot{border-top:1px solid var(--brd2);margin-top:4px;padding-top:6px}
+#cyber-aviso{font-size:14px;font-weight:700;color:var(--cy);margin:-8px 0 14px;padding:8px 12px;border-left:3px solid var(--cy);background:var(--bg3);border-radius:0 var(--rs) var(--rs) 0}
+#cyber-aviso .dsc-s{margin-top:3px}
 #mg-ver{background:transparent;border:1px solid var(--brd2);color:var(--txt2);border-radius:20px;padding:5px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:"DM Sans",sans-serif}
 /* ── Pedido a proveedores ── */
 #pedido-modal{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.7);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 12px}
@@ -3328,7 +3339,16 @@ function renderCarrito(){
       +'<div style="font-size:18px;font-weight:700;color:var(--txt)">'+p.desc+cantLabel+'</div>'
       +'<div style="font-size:15px;color:var(--txt2);margin-top:3px">'+p.tipo+cantDesc+provLinea+'</div>'
       +(origenLineaTexto(p)?'<div style="font-size:15px;font-weight:700;color:var(--txt);margin-top:3px">🌎 '+esc(origenLineaTexto(p))+'</div>':'')
-      +(disc>0?'<div style="font-size:15px;font-weight:700;color:var(--cy);margin-top:3px">Descuento'+(enPts?' al cliente':'')+' −'+fmtPct(disc)+' % · −'+fmt(p.neto*cant*disc/100)+' neto</div>':'')
+      // Aviso interno (v36): lo que escribiste vs. lo que ve el cliente. No sale en el PDF.
+      +(disc>0
+        ?'<div class="dsc-l">'+(enPts
+            ?'Pusiste '+fmtPct(ptsLinea(p))+' pts → el cliente ve −'+fmtPct(disc)+' %'
+            :'Descuento −'+fmtPct(disc)+' %')
+          +' · −'+fmt(p.neto*cant*disc/100)+' neto</div>'
+        :'')
+      +((disc>0||enPts)&&cyberPct>0
+        ?'<div class="dsc-s">Con el global de '+cyberPct+' %, el cliente ve −'+fmtPct(100-(100-disc)*(100-cyberPct)/100)+' % en esta línea</div>'
+        :'')
       +'</div>'
       +'<div style="display:flex;align-items:center;gap:8px">'
       +(carrito.length>1
@@ -7795,7 +7815,7 @@ if("serviceWorker" in navigator){
     if(!lista||!card||card.style.display==="none")return;
     var cy=parseInt((el("cyberdisc")||{}).value||0,10)||0;
     var filas=lista.querySelectorAll(".ci");
-    var totGan=0,totCosto=0,bajas=0;
+    var totGan=0,totCosto=0,bajas=0,eqLista=0,eqLinea=0;
     (window.carrito||[]).forEach(function(it,i){
       var fila=filas[i];if(!fila||!it.esEquipo)return;
       var p=it.cod?CAT.find(function(x){return x.id===it.cod;}):null;
@@ -7805,6 +7825,7 @@ if("serviceWorker" in navigator){
       var precio=it.neto*(1-(it.disc||0)/100)*(1-cy/100);
       var gan=(precio-costo)/costo*100,monto=(precio-costo)*cant;
       totGan+=monto;totCosto+=costo*cant;
+      eqLista+=it.neto*cant;eqLinea+=it.neto*(1-(it.disc||0)/100)*cant;
       var n=nivel(gan);if(n==="bajo")bajas++;
       var sub=fila.querySelector("div > div:nth-child(2)");if(!sub)return;
       var txt=verGan?("Ganancia "+gan.toFixed(1).replace(".",",")+" % · "+fmt(monto)):({ok:"Ganancia buena",med:"Ganancia justa",bajo:"Ganancia baja"})[n];
@@ -7816,6 +7837,36 @@ if("serviceWorker" in navigator){
       var tot=el("totales");if(tot&&tot.parentNode)tot.parentNode.insertBefore(box,tot.nextSibling);
     }
     var h="";
+    // ── Aviso interno de descuentos (v36): qué escribiste, qué ve el cliente y
+    // cuánta ganancia te cuesta. Solo en pantalla; el PDF no cambia.
+    var t=totalesCarrito(),pc=function(n){return fmtPct(n)+' %';};
+    if(t.dL>0.5||t.dM>0){
+      var dd='<div class="mg-desc"><div class="mg-desc-t">Aviso de descuentos · solo para ti, no sale en el PDF</div>';
+      if(t.dL>0.5){
+        dd+='<div class="mg-desc-f"><span>Descuento en ítems · el cliente ve</span><span>−'+pc(t.dL/t.lista*100)+' · −'+fmt(t.dL)+'</span></div>';
+        if(verGan&&totCosto>0&&eqLista-eqLinea>0.5)dd+='<div class="mg-desc-n">En equipos te cuesta '+fmtPct((eqLista-eqLinea)/totCosto*100)+' pts de ganancia.</div>';
+      }
+      if(t.dM>0){
+        dd+='<div class="mg-desc-f"><span>Descuento global '+t.cyberPct+' % · el cliente ve</span><span>−'+pc(t.cyberPct)+' · −'+fmt(t.dM)+'</span></div>';
+        if(verGan&&totCosto>0)dd+='<div class="mg-desc-n">Es sobre el precio, no en puntos: en equipos te cuesta '+fmtPct(eqLinea*cy/100/totCosto*100)+' pts de ganancia, no '+t.cyberPct+'.</div>';
+      }
+      dd+='<div class="mg-desc-f mg-desc-tot"><span><b>Descuento total que ve el cliente</b> (contra el valor de lista)</span><span>−'+pc((t.lista-t.nD)/t.lista*100)+' · −'+fmt(t.lista-t.nD)+'</span></div>';
+      if(verGan&&totCosto>0)dd+='<div class="mg-desc-f"><span>Tu ganancia en equipos</span><span>'+pc((eqLista-totCosto)/totCosto*100)+' → '+pc(totGan/totCosto*100)+' (−'+fmtPct((eqLista-totCosto-totGan)/totCosto*100)+' pts)</span></div>';
+      h+=dd+'</div>';
+    }
+    // Aviso pegado al selector del descuento global.
+    var ca=el("cyber-aviso"),cs=el("cyberdisc");
+    if(!ca&&cs&&cs.parentNode&&cs.parentNode.parentNode){
+      ca=document.createElement("div");ca.id="cyber-aviso";
+      cs.parentNode.parentNode.insertBefore(ca,cs.parentNode.nextSibling);
+    }
+    if(ca){
+      if(t.dM>0){
+        ca.style.display="";
+        ca.innerHTML='El cliente ve −'+t.cyberPct+' % sobre el subtotal (−'+fmt(t.dM)+' neto) y −'+pc((t.lista-t.nD)/t.lista*100)+' en total contra el valor de lista.'
+          +(verGan&&totCosto>0?'<div class="dsc-s">En tus equipos equivale a '+fmtPct(eqLinea*cy/100/totCosto*100)+' pts de ganancia, no '+t.cyberPct+'.</div>':'');
+      }else{ca.style.display="none";ca.innerHTML="";}
+    }
     if(bajas)h+='<div class="mg-aviso">⚠ '+bajas+(bajas===1?' línea de equipo deja':' líneas de equipo dejan')+' menos de '+fmtPct(pisoGanancia())+' % de ganancia sobre el costo (tu mínimo).</div>';
     if(totCosto>0){
       h+='<div class="mg-fila"><span>'+(verGan?'Ganancia en equipos: <b>'+fmt(totGan)+'</b> ('+(totGan/totCosto*100).toFixed(1).replace(".",",")+' % sobre costo)':'Ganancia de equipos oculta')+'</span>'
