@@ -448,7 +448,7 @@ try{if(localStorage.getItem("cot_tema")==="claro")document.documentElement.setAt
     <div class="ct">Presupuesto</div>
     <div class="fr" style="margin-bottom:14px;padding:12px 14px;background:var(--bg3);border:2px solid var(--brd);border-radius:var(--rs);align-items:center">
       <span style="font-size:17px;font-weight:700;color:var(--cy);flex:1">Descuento Global</span>
-      <select id="cyberdisc" onchange="renderCarrito()" style="max-width:220px;border-color:var(--cy)">
+      <select id="cyberdisc" onfocus="this.dataset.prev=this.value" onchange="cambiarDescuentoGlobal(this)" style="max-width:220px;border-color:var(--cy)">
         <option value="0">Sin descuento</option>
         <option value="1">1% de descuento</option>
         <option value="2">2% de descuento</option>
@@ -1305,6 +1305,10 @@ function renderEmpresaAdmin(){
     +campo('rutEmpresa','RUT',e.rutEmpresa)
     +campo('titular','Nombre titular',e.titular)
     +campo('emailConfirmacion','Email confirmación',e.emailConfirmacion)
+    +'</div><div class="gl adm-tipo">Ganancia mínima en equipos — no sale en el PDF</div><div class="adm-eq" style="padding:14px 14px 10px">'
+    +'<div style="'+lbl+'">% mínimo de ganancia sobre el costo</div>'
+    +'<input type="number" min="0" max="100" step="any" style="'+sa+';max-width:140px" value="'+esc(fmtPct(pisoGanancia()).replace(",","."))+'" onchange="var v=parseFloat(String(this.value).replace(\',\',\'.\'));setOv(\''+EMPRESA_PDF_ID+'\',\'gananciaMinima\',isFinite(v)&&v>=0?Math.min(100,v):10);if(typeof renderCarrito===\'function\')renderCarrito();">'
+    +'<div style="font-size:13px;color:var(--txt2);margin-top:8px">En el cotizador, el descuento de un equipo se escribe en <b>puntos de ganancia</b>: un equipo al 25 % con 10 puntos queda al 15 % sobre el costo. Si un descuento (de línea más el global) deja un equipo bajo este mínimo, el cotizador pide confirmar y ofrece el máximo permitido.</div>'
     +'</div>';
 }
 
@@ -3206,13 +3210,89 @@ function checkRut(input){
     input.style.borderColor="#e74c3c";
   }
 }
-function changeItemDisc(i,val){carrito[i].disc=Math.min(100,Math.max(0,parseInt(val)||0));renderCarrito();}
+// ── Descuento de equipos en PUNTOS de ganancia (v35, 2026-11-30) ──
+// En un equipo, el número que se escribe se resta del % de ganancia: un equipo
+// al 25 % con 10 puntos queda al 15 % sobre el costo. El cliente ve el
+// descuento real sobre el precio de lista (8 % en ese ejemplo), que es lo que
+// guarda «disc», así que totales, PDF, WhatsApp, borrador y registro siguen
+// leyendo «disc» sin cambios. «pts» solo existe en líneas de equipo editadas
+// desde v35; las líneas viejas conservan su «disc» tal cual.
+// Las líneas sin costo (instalación, materiales, etc.) siguen con % sobre el precio.
+function pisoGanancia(){var v=parseFloat(String(getEmpresaPDF().gananciaMinima).replace(",","."));return isFinite(v)&&v>=0?v:10;}
+function fmtPct(n){return String(Math.round((n||0)*10)/10).replace(".",",");}
+function filaEquipoLinea(it){
+  if(!it||!it.esEquipo||!it.cod)return null;
+  var p=CAT.find(function(x){return x.id===it.cod;});
+  return p&&getCosto(p)>0?p:null;
+}
+function descEnPuntos(it){return !!filaEquipoLinea(it)&&it.neto>0;}
+function ptsLinea(it){
+  var p=filaEquipoLinea(it);if(!p)return 0;
+  if(it.pts!=null)return it.pts;
+  var d=it.disc||0;return d>0?Math.round(d*it.neto/getCosto(p)*10)/10:0;
+}
+function sincronizarDescuentos(){
+  (window.carrito||[]).forEach(function(it){
+    if(it.pts==null||!descEnPuntos(it))return;
+    it.disc=Math.min(100,it.pts*getCosto(filaEquipoLinea(it))/it.neto);
+  });
+}
+function descGlobalActual(){var s=document.getElementById("cyberdisc");return parseInt(s?s.value:0)||0;}
+// % de ganancia sobre el costo que deja una línea de equipo, con un descuento
+// de línea (disc, % sobre precio) y el global (cy).
+function ganLinea(it,disc,cy){
+  var p=filaEquipoLinea(it);if(!p)return null;
+  var costo=getCosto(p),precio=it.neto*(1-(disc||0)/100)*(1-(cy||0)/100);
+  return (precio-costo)/costo*100;
+}
+// Máximo de puntos que respeta el piso, contando el descuento global.
+function maxPtsLinea(it,cy){
+  var p=filaEquipoLinea(it);if(!p)return 0;
+  var m=it.neto/getCosto(p)*100-100*(1+pisoGanancia()/100)/(1-(cy||0)/100);
+  return Math.max(0,Math.floor(m*10+1e-6)/10); // 1e-6: que 124,99999… no baje a 14,9
+}
+function changeItemDisc(i,val){
+  var it=carrito[i];if(!it)return;
+  if(!descEnPuntos(it)){it.disc=Math.min(100,Math.max(0,parseInt(val)||0));renderCarrito();return;}
+  var n=parseFloat(String(val).replace(",","."));
+  if(!isFinite(n)||n<0)n=0;
+  n=Math.min(100,Math.round(n*10)/10);
+  var costo=getCosto(filaEquipoLinea(it)),cy=descGlobalActual(),piso=pisoGanancia();
+  var gan=ganLinea(it,n*costo/it.neto,cy);
+  if(n>0&&gan<piso-0.05){
+    var m=maxPtsLinea(it,cy);
+    var ok=confirm("Con "+fmtPct(n)+" puntos menos, «"+it.desc+"» te deja "+fmtPct(gan)+" % de ganancia sobre el costo"
+      +(cy>0?" (contando el descuento global de "+cy+" %)":"")
+      +", bajo tu mínimo de "+fmtPct(piso)+" %.\n\nAceptar: dejarlo así igual.\nCancelar: usar el máximo que respeta tu mínimo ("+fmtPct(m)+" puntos).");
+    if(!ok)n=m;
+  }
+  it.pts=n;
+  sincronizarDescuentos();
+  renderCarrito();
+}
+// El descuento global se aplica sobre el precio y se suma al de cada línea:
+// si deja algún equipo bajo el piso, se pide confirmar antes de aplicarlo.
+function cambiarDescuentoGlobal(sel){
+  var cy=parseInt(sel.value)||0,prev=parseInt(sel.dataset.prev||"0")||0;
+  if(cy>prev){
+    var piso=pisoGanancia(),bajas=0;
+    sincronizarDescuentos();
+    carrito.forEach(function(it){var g=ganLinea(it,it.disc,cy);if(g!=null&&g<piso-0.05)bajas++;});
+    if(bajas&&!confirm("Con el descuento global de "+cy+" %, "+bajas+(bajas===1?" equipo queda":" equipos quedan")
+      +" bajo tu mínimo de "+fmtPct(piso)+" % de ganancia sobre el costo.\n\n¿Aplicarlo igual?")){
+      sel.value=String(prev);return;
+    }
+  }
+  sel.dataset.prev=sel.value;
+  renderCarrito();
+}
 
 // Los totales se calculaban aqui adentro, asi que solo existian mientras se
 // dibujaba el carrito. Ahora viven aparte para que otras partes -- el envio
 // al Indicador, por ejemplo -- puedan preguntar cuanto vale la cotizacion sin
 // tener que volver a dibujar nada ni repetir la formula.
 function totalesCarrito(){
+  sincronizarDescuentos();
   var cyberPct=parseInt(document.getElementById("cyberdisc")?document.getElementById("cyberdisc").value:0)||0;
   var sN=carrito.reduce(function(a,b){var d=b.disc||0;return a+(b.neto*(b.cant||1)*(1-d/100));},0);
   var dM=cyberPct>0?Math.round(sN*cyberPct/100):0;
@@ -3232,6 +3312,7 @@ function renderCarrito(){
   document.getElementById("cartlista").innerHTML=carrito.map(function(p,i){
     var cant=p.cant||1;
     var disc=p.disc||0;
+    var enPts=descEnPuntos(p);
     var netoDisc=p.neto*(1-disc/100);
     var cantLabel=cant>1?'<span style="color:var(--acc);font-weight:800"> ×'+cant+'</span>':'';
     var cantDesc=cant>1?(' — '+cant+' unidades'):'';
@@ -3247,7 +3328,7 @@ function renderCarrito(){
       +'<div style="font-size:18px;font-weight:700;color:var(--txt)">'+p.desc+cantLabel+'</div>'
       +'<div style="font-size:15px;color:var(--txt2);margin-top:3px">'+p.tipo+cantDesc+provLinea+'</div>'
       +(origenLineaTexto(p)?'<div style="font-size:15px;font-weight:700;color:var(--txt);margin-top:3px">🌎 '+esc(origenLineaTexto(p))+'</div>':'')
-      +(disc>0?'<div style="font-size:15px;font-weight:700;color:var(--cy);margin-top:3px">Descuento −'+disc+'% · −'+fmt(p.neto*cant*disc/100)+' neto</div>':'')
+      +(disc>0?'<div style="font-size:15px;font-weight:700;color:var(--cy);margin-top:3px">Descuento'+(enPts?' al cliente':'')+' −'+fmtPct(disc)+' % · −'+fmt(p.neto*cant*disc/100)+' neto</div>':'')
       +'</div>'
       +'<div style="display:flex;align-items:center;gap:8px">'
       +(carrito.length>1
@@ -3255,8 +3336,11 @@ function renderCarrito(){
         +'<button type="button" class="bmov" data-mov="'+i+'" data-dir="1" title="Bajar esta línea"'+(i===carrito.length-1?' disabled':'')+'>▼</button></span>'
         :'')
       +'<div style="display:flex;align-items:center;gap:4px">'
-      +'<input type="number" min="0" max="100" value="'+disc+'" style="width:50px;font-size:13px;padding:3px 5px;border:1px solid var(--brd);border-radius:4px;background:var(--inp);color:var(--txt);text-align:center" onchange="changeItemDisc('+i+',this.value)" title="Descuento %">'
-      +'<span style="font-size:12px;color:var(--txt2)">%</span>'
+      +(enPts
+        ?'<input type="number" min="0" max="100" step="any" value="'+ptsLinea(p)+'" style="width:56px;font-size:13px;padding:3px 5px;border:1px solid var(--brd);border-radius:4px;background:var(--inp);color:var(--txt);text-align:center" onchange="changeItemDisc('+i+',this.value)" title="Puntos que se restan de tu % de ganancia (25 % con 10 puntos = 15 % sobre el costo)">'
+          +'<span style="font-size:12px;color:var(--txt2)" title="Puntos de ganancia">pts</span>'
+        :'<input type="number" min="0" max="100" value="'+disc+'" style="width:50px;font-size:13px;padding:3px 5px;border:1px solid var(--brd);border-radius:4px;background:var(--inp);color:var(--txt);text-align:center" onchange="changeItemDisc('+i+',this.value)" title="Descuento %">'
+          +'<span style="font-size:12px;color:var(--txt2)">%</span>')
       +'</div>'
       +'<div style="text-align:right">'
       +(disc>0?'<div style="font-size:13px;color:var(--txt3);text-decoration:line-through">'+fmt(p.neto*cant)+'</div>':'')
@@ -3316,6 +3400,7 @@ function armarPDF(){
   var vendedorPDF=(document.getElementById("cvendedor")?document.getElementById("cvendedor").value.trim():"")||(typeof LEON_USUARIO!=="undefined"&&LEON_USUARIO&&LEON_USUARIO.nombre?String(LEON_USUARIO.nombre).trim():"");
   var giro=document.getElementById("cgiro")?document.getElementById("cgiro").value.trim():"";
   var validez=vs("validez");
+  sincronizarDescuentos();
   var cyberPct=parseInt(document.getElementById("cyberdisc")?document.getElementById("cyberdisc").value:0)||0;
   var sN=carrito.reduce(function(a,b){var d=b.disc||0;return a+(b.neto*(b.cant||1)*(1-d/100));},0);
   var dM=cyberPct>0?Math.round(sN*cyberPct/100):0;
@@ -3334,7 +3419,7 @@ function armarPDF(){
       +"<td style='"+TC+"'>"+c+"</td>"
       +"<td style='"+TL+"'>"+p.desc+(origenLineaTexto(p)?"<div style='font-size:9px;color:#444;margin-top:2px'>"+esc(origenLineaTexto(p))+"</div>":"")+"</td>"
       +"<td style='"+TC+"'>$ "+unitNet.toLocaleString("es-CL")+"</td>"
-      +"<td style='"+TC+"'>"+(d>0?"<b>"+d+" %</b><div style='font-size:8px;color:#555'>-$ "+Math.round(p.neto*c*d/100).toLocaleString("es-CL")+"</div>":"—")+"</td>"
+      +"<td style='"+TC+"'>"+(d>0?"<b>"+fmtPct(d)+" %</b><div style='font-size:8px;color:#555'>-$ "+Math.round(p.neto*c*d/100).toLocaleString("es-CL")+"</div>":"—")+"</td>"
       +"<td style='"+TC+"'>$ "+subtotal.toLocaleString("es-CL")+"</td>"
       +"</tr>";
   }).join("");
@@ -7703,7 +7788,8 @@ if("serviceWorker" in navigator){
 
   // ── Semáforo de ganancia ──
   var verGan=false;try{verGan=localStorage.getItem("cot_ver_ganancia")==="1";}catch(e){}
-  function nivel(g){return g>=GAN_BUENA?"ok":(g>=GAN_JUSTA?"med":"bajo");}
+  // El límite de «ganancia baja» es el mínimo editable del administrador (v35).
+  function nivel(g){var piso=pisoGanancia();return g>=Math.max(GAN_BUENA,piso)?"ok":(g>=piso-0.05?"med":"bajo");}
   function semaforo(){
     var lista=el("cartlista"),card=el("cartcard");
     if(!lista||!card||card.style.display==="none")return;
@@ -7730,7 +7816,7 @@ if("serviceWorker" in navigator){
       var tot=el("totales");if(tot&&tot.parentNode)tot.parentNode.insertBefore(box,tot.nextSibling);
     }
     var h="";
-    if(bajas)h+='<div class="mg-aviso">⚠ '+bajas+(bajas===1?' línea de equipo deja':' líneas de equipo dejan')+' menos de '+GAN_JUSTA+' % de ganancia sobre el costo.</div>';
+    if(bajas)h+='<div class="mg-aviso">⚠ '+bajas+(bajas===1?' línea de equipo deja':' líneas de equipo dejan')+' menos de '+fmtPct(pisoGanancia())+' % de ganancia sobre el costo (tu mínimo).</div>';
     if(totCosto>0){
       h+='<div class="mg-fila"><span>'+(verGan?'Ganancia en equipos: <b>'+fmt(totGan)+'</b> ('+(totGan/totCosto*100).toFixed(1).replace(".",",")+' % sobre costo)':'Ganancia de equipos oculta')+'</span>'
         +'<button type="button" id="mg-ver">'+(verGan?'Ocultar':'Mostrar')+' cifras</button></div>';
