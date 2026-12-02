@@ -534,8 +534,8 @@ try{if(localStorage.getItem("cot_tema")==="claro")document.documentElement.setAt
     </div>
     <div class="sec-body" style="max-height:0">
     <div class="fr" style="position:relative">
-      <span class="fl">Buscar cliente del Indicador</span>
-      <input type="text" id="cli-buscar" placeholder="Nombre, empresa, RUT, teléfono o comuna" autocomplete="off" oninput="cliBuscar()" onfocus="cliBuscar()" onblur="setTimeout(cliCerrarSug,200)">
+      <span class="fl">Buscar cliente (Indicador o cotizaciones anteriores)</span>
+      <input type="text" id="cli-buscar" placeholder="Nombre, empresa, RUT, teléfono, comuna o N° de cotización" autocomplete="off" oninput="cliBuscar()" onfocus="cliBuscar()" onblur="setTimeout(cliCerrarSug,200)">
       <div id="cli-sug" style="display:none;position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:500;background:var(--bg2);border:2px solid var(--brd2);border-radius:8px;max-height:300px;overflow:auto;box-shadow:0 14px 36px rgba(0,0,0,.7)"></div>
       <div id="cli-msg" style="font-size:12px;color:var(--txt3);margin-top:4px;display:none"></div>
     </div>
@@ -3611,7 +3611,8 @@ function armarPDF(){
 
   var itemsStr=carrito.map(function(p){var c=p.cant||1;return p.desc+(c>1?" x"+c:"");}).join(" | ");
   return {h:h, nro:nro, fecha:fecha, nombre:nombre, contacto:contacto, rut:rut, tel:tel, dir:dir, obraDir:obra.dir, obraCom:obra.com,
-          comuna:comuna, items:itemsStr, sN:Math.round(sN), dM:Math.round(dM), nD:Math.round(nD),
+          comuna:comuna, email:email, tipoCli:(document.getElementById("cnombre").dataset.tipo)||"Particular",
+          items:itemsStr, sN:Math.round(sN), dM:Math.round(dM), nD:Math.round(nD),
           iva:Math.round(iva), tot:Math.round(tot)};
 }
 
@@ -4698,6 +4699,13 @@ var REG_FB_LISTO=false;
 // Script -- porque si cada una decidiera distinto, cual gana dependeria del
 // orden en que responde la red.
 function mejorRegistro(a, b){
+  var g=elegirRegistro(a,b), otro=g===a?b:a;
+  if(g&&otro&&nombreClaveCot(g.nombre)===nombreClaveCot(otro.nombre)){
+    ["dir","email","tipoCli"].forEach(function(k){if(!g[k]&&otro[k])g[k]=otro[k];});
+  }
+  return g;
+}
+function elegirRegistro(a, b){
   if(!a)return b;
   if(!b)return a;
   // El estado manda sobre el conteo de contactos. Perder un contacto anotado
@@ -4921,7 +4929,12 @@ function guardarLiquidacion(nro){
 function registrarCotizacion(P){
   var servicios=carrito.map(function(p){return p.tipo;}).filter(function(v,i,a){return v&&a.indexOf(v)===i;}).join(" + ")||"—";
   var ya=REG_LIST.find(function(r){return String(r.nro)===String(P.nro);});
-  if(ya)return;
+  if(ya){
+    // Se volvió a generar la misma cotización: si ahora vienen más datos del
+    // cliente (dirección, correo...), se guardan. Montos y seguimiento no cambian.
+    if(actualizarClienteReg(ya,P))saveRegList();
+    return;
+  }
   // Se guarda el telefono y la comuna ademas del nombre: sin telefono no hay
   // forma de hacerle seguimiento a la cotizacion sin ir a buscar el dato a
   // otro lado, que es exactamente lo que hace que el seguimiento no se haga.
@@ -4932,6 +4945,8 @@ function registrarCotizacion(P){
     estado:"Pendiente",
     tel:P.tel||"", comuna:P.comuna||"", rut:P.rut||"",
     contacto:P.contacto||"",
+    // Todos los datos del cliente, para volver a cargarlos desde el buscador.
+    dir:P.dir||"", email:P.email||"", tipoCli:P.tipoCli||"",
     // Si el trabajo es en otra dirección, lo de arriba (dirección y comuna) es la
     // facturación y el lugar del trabajo queda aparte.
     dirFact:P.obraDir?(P.dir||""):"", comunaFact:P.obraDir?(P.comuna||""):"",
@@ -4943,6 +4958,15 @@ function registrarCotizacion(P){
   renderStatsAdmin();
   renderSeguimiento();
   vincularCotizacionNueva(P);
+}
+
+function actualizarClienteReg(r,P){
+  if(nombreClaveCot(r.nombre)!==nombreClaveCot(P.nombre))return false; // otro cliente con el mismo N°
+  var nuevos={dir:P.dir,email:P.email,tipoCli:P.tipoCli,tel:P.tel,rut:P.rut,contacto:P.contacto,comuna:P.comuna,
+    dirTrabajo:P.obraDir,comunaTrabajo:P.obraCom,dirFact:P.obraDir?P.dir:"",comunaFact:P.obraDir?P.comuna:""};
+  var cambio=false;
+  Object.keys(nuevos).forEach(function(k){if(nuevos[k]&&r[k]!==nuevos[k]){r[k]=nuevos[k];cambio=true;}});
+  return cambio;
 }
 
 // Preguntar al generar, no solo despues. Si el cliente ya tiene una cotizacion
@@ -5406,34 +5430,158 @@ function cliCargar(cb){
   });
 }
 function cliCerrarSug(){var b=document.getElementById("cli-sug");if(b)b.style.display="none";}
+
+// ── Clientes sacados de las cotizaciones ya hechas (v38) ──
+// No todo el que cotiza entra al Indicador: ahí van los que hicieron el trabajo.
+// Pero sus datos ya se escribieron una vez, y quedan en el registro de
+// cotizaciones. Se agrupan por persona + lugar (la misma persona puede tener
+// casa y oficina), partiendo por la cotización más nueva; lo que a esa le falte
+// se completa con las anteriores del mismo cliente en el mismo lugar.
+function cliDato(v){var t=String(v==null?"":v).trim();return /^#ERROR/i.test(t)?"":t;}
+function cliDirNorm(t){return cliNorm(t).replace(/[^a-z0-9]+/g," ").trim();}
+function cliNombreCompatible(a,b){
+  a=nombreClaveCot(a);b=nombreClaveCot(b);
+  if(!a||!b)return false;
+  return a===b||a.indexOf(b+" ")===0||b.indexOf(a+" ")===0;
+}
+// a y b: {nombres:[], rut, tel}
+function cliMismaPersona(a,b){
+  var ra=rutNormalizado(a.rut), rb=rutNormalizado(b.rut);
+  var ta=telNormalizado(a.tel), tb=telNormalizado(b.tel);
+  if(ra&&rb)return ra===rb;
+  var igual=false, parecido=false;
+  a.nombres.forEach(function(x){b.nombres.forEach(function(y){
+    if(!x||!y)return;
+    if(nombreClaveCot(x)===nombreClaveCot(y))igual=true;
+    if(cliNombreCompatible(x,y))parecido=true;
+  });});
+  if(ta&&tb)return ta===tb&&parecido;
+  return igual;
+}
+// a y b: {dir, com}. Un dato en blanco no contradice a nada.
+function cliMismoLugar(a,b){
+  var ca=cliNorm(a.com), cb=cliNorm(b.com);
+  if(ca&&cb&&ca!==cb)return false;
+  var da=cliDirNorm(a.dir), db=cliDirNorm(b.dir);
+  if(da&&db&&(da+" ").indexOf(db+" ")!==0&&(db+" ").indexOf(da+" ")!==0)return false;
+  return true;
+}
+function cliEsRazonSocial(n){
+  return /(^|\s)(constructora|empresa|spa|s\.p\.a\.?|ltda\.?|limitada|s\.a\.?|sociedad|comercial|inmobiliaria|hotel|cl[ií]nica|colegio|restaurant|servicios|distribuidora)(\s|$)/i.test(String(n||""));
+}
+function cliDeRegistro(r){
+  var contacto=cliDato(r.contacto), nombre=cliDato(r.nombre);
+  return {
+    nombre:nombre, contacto:contacto,
+    tipo:r.tipoCli||((contacto||cliEsRazonSocial(nombre))?"Empresa":"Particular"),
+    rut:cliDato(r.rut), tel:cliDato(r.tel), email:cliDato(r.email),
+    dir:cliDato(r.dir)||cliDato(r.dirFact), com:cliDato(r.comuna),
+    obraDir:cliDato(r.dirTrabajo), obraCom:cliDato(r.comunaTrabajo),
+    nro:r.nro, fecha:fechaISO(r.fecha), total:r.total, nros:[String(r.nro)],
+    // Las cotizaciones de antes de la v38 no guardaban dirección ni correo.
+    antigua:r.dir===undefined&&r.email===undefined
+  };
+}
+// El lugar que identifica la ficha es donde se hace el trabajo.
+function cliLugar(g){return g.obraDir?{dir:g.obraDir,com:g.obraCom}:{dir:g.dir,com:g.com};}
+function cliDeCotizaciones(){
+  var regs=(REG_LIST||[]).filter(function(r){return r&&cliDato(r.nombre);}).map(cliDeRegistro);
+  regs.sort(function(a,b){return b.fecha.localeCompare(a.fecha)||((parseInt(b.nro,10)||0)-(parseInt(a.nro,10)||0));});
+  var grupos=[];
+  regs.forEach(function(c){
+    var g=null;
+    for(var i=0;i<grupos.length;i++){
+      var x=grupos[i];
+      if(cliMismaPersona({nombres:[x.nombre],rut:x.rut,tel:x.tel},{nombres:[c.nombre],rut:c.rut,tel:c.tel})
+         &&cliMismoLugar(cliLugar(x),cliLugar(c))){g=x;break;}
+    }
+    if(!g){grupos.push(c);return;}
+    g.nros=g.nros.concat(c.nros);
+    ["rut","tel","email","contacto","com"].forEach(function(k){if(!g[k])g[k]=c[k];});
+    // La dirección se copia en bloque, para no mezclar la de una cotización con la de otra.
+    if(!g.dir&&!g.obraDir&&(c.dir||c.obraDir)){g.dir=c.dir;g.com=c.com||g.com;g.obraDir=c.obraDir;g.obraCom=c.obraCom;}
+    if(!c.antigua)g.antigua=false;
+  });
+  grupos.forEach(function(g){
+    var digitos=String(g.tel).replace(/\D/g,"");
+    g._q=cliNorm([g.nombre,g.contacto,g.rut,g.tel,digitos.slice(-8),g.com,g.dir,g.obraDir,g.obraCom,g.email,g.nros.join(" ")].join(" "));
+  });
+  return grupos;
+}
+// ¿Esta cotización es del mismo cliente y lugar que una ficha del Indicador?
+function cliEsLaFicha(c,g){
+  return cliMismaPersona({nombres:[c.cliente,c.empresa],rut:c.rutEmpresa||c.rut,tel:c.telefono},{nombres:[g.nombre],rut:g.rut,tel:g.tel})
+    &&cliMismoLugar({dir:c.direccion,com:c.comuna},cliLugar(g));
+}
+// Primero coincidencias por inicio de palabra ("ro" -> Rodolfo, Rossana, no
+// Carolina); si no hay ninguna en ninguna fuente, vale en cualquier parte.
+function cliFiltrar(listas,palabras){
+  function porInicio(c){return palabras.every(function(w){return (" "+c._q).indexOf(" "+w)>=0;});}
+  function enCualquiera(c){return palabras.every(function(w){return c._q.indexOf(w)>=0;});}
+  var res=listas.map(function(l){return l.filter(porInicio);});
+  if(res.every(function(l){return !l.length;}))res=listas.map(function(l){return l.filter(enCualquiera);});
+  return res;
+}
+function cliTelTexto(t){
+  var p=cliTelPartes(t);
+  return p.num?(p.pre==="+"?"+"+p.num:p.pre+" "+p.num):"";
+}
+function cliFechaTexto(iso){var p=String(iso||"").split("-");return p.length===3?p[2]+"-"+p[1]+"-"+p[0]:"";}
 function cliBuscar(){
   var inp=document.getElementById("cli-buscar"), box=document.getElementById("cli-sug");
   if(!inp||!box)return;
   var q=cliNorm(inp.value);
   if(q.length<2){box.style.display="none";return;}
   box.style.display="block";
-  box.innerHTML='<div style="padding:10px 12px;color:var(--txt3);font-size:13px">Buscando…</div>';
-  cliCargar(function(lista){
-    if(cliNorm(inp.value)!==q)return; // ya escribio otra cosa
-    if(!lista){box.innerHTML='<div style="padding:10px 12px;color:#e67e22;font-size:13px">No se pudo leer el Indicador. Revisa tu sesión y conexión.</div>';return;}
-    var palabras=q.split(" ");
-    // primero coincidencias por inicio de palabra ("ro" -> Rodolfo, Rossana, no Carolina);
-    // si no hay ninguna, se acepta que el texto esté en cualquier parte.
-    var res=lista.filter(function(c){return palabras.every(function(w){return (" "+c._q).indexOf(" "+w)>=0;});});
-    if(!res.length)res=lista.filter(function(c){return palabras.every(function(w){return c._q.indexOf(w)>=0;});});
-    res=res.sort(function(a,b){
+  var palabras=q.split(" ");
+  var cots=cliDeCotizaciones();
+
+  function fila(i,titulo,sub){
+    return '<div onmousedown="cliElegir('+i+')" onmouseover="this.style.background=\'var(--bg3)\'" onmouseout="this.style.background=\'transparent\'" style="padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--brd);background:transparent">'
+      +'<div style="font-weight:700;color:var(--txt)">'+esc(titulo)+'</div>'
+      +'<div style="font-size:12px;color:var(--txt3)">'+sub+'</div></div>';
+  }
+  function rotulo(t){return '<div style="padding:7px 12px 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--cy)">'+t+'</div>';}
+  function nota(t,color){return '<div style="padding:10px 12px;color:'+(color||"var(--txt3)")+';font-size:13px">'+t+'</div>';}
+
+  // estado: "cargando", "ok" o "error" (lectura del Indicador)
+  function pintar(lista,estado){
+    var r=cliFiltrar([lista||[],cots],palabras);
+    var ind=r[0].sort(function(a,b){
       var an=cliNorm(a.cliente).indexOf(palabras[0])===0?0:1, bn=cliNorm(b.cliente).indexOf(palabras[0])===0?0:1;
       return (an-bn)||String(a.cliente).localeCompare(String(b.cliente),"es");
     }).slice(0,8);
-    if(!res.length){box.innerHTML='<div style="padding:10px 12px;color:var(--txt3);font-size:13px">Sin resultados en el Indicador.</div>';return;}
-    window._cliRes=res;
-    box.innerHTML=res.map(function(c,i){
+    // Lo que ya aparece como ficha del Indicador no se repite abajo.
+    // Primero los que se llaman así; dentro de eso, la cotización más nueva (sort estable).
+    function porNombre(g){return cliNorm(g.nombre).indexOf(palabras[0])===0?0:1;}
+    var cot=r[1].filter(function(g){return !ind.some(function(c){return cliEsLaFicha(c,g);});})
+      .sort(function(a,b){return porNombre(a)-porNombre(b);}).slice(0,8);
+    var elegibles=ind.map(function(c){
+      return {ind:c, cot:cots.filter(function(g){return cliEsLaFicha(c,g);})};
+    }).concat(cot.map(function(g){return {reg:g};}));
+    window._cliRes=elegibles;
+
+    var h="", n=0;
+    if(estado==="cargando")h+=nota("Buscando en el Indicador…");
+    if(estado==="error")h+=nota("No se pudo leer el Indicador. Revisa tu sesión y conexión.","#e67e22");
+    if(ind.length)h+=rotulo("Del Indicador")+ind.map(function(c){
       var sub=[c.empresa,c.lugar,c.comuna,c.direccion].filter(Boolean).join(" · ");
       var tel=c.telefono?(c.telefonoExtranjero?"+"+c.telefono:"+569 "+String(c.telefono).slice(-8)):"";
-      return '<div onmousedown="cliElegir('+i+')" onmouseover="this.style.background=\'var(--bg3)\'" onmouseout="this.style.background=\'transparent\'" style="padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--brd);background:transparent">'
-        +'<div style="font-weight:700;color:var(--txt)">'+esc(c.cliente)+'</div>'
-        +'<div style="font-size:12px;color:var(--txt3)">'+esc(sub)+(tel?(sub?" · ":"")+esc(tel):"")+'</div></div>';
+      return fila(n++,c.cliente,esc(sub)+(tel?(sub?" · ":"")+esc(tel):""));
     }).join("");
+    if(cot.length)h+=rotulo("De tus cotizaciones")+cot.map(function(g){
+      var datos=[g.contacto,g.obraCom||g.com,g.obraDir||g.dir,cliTelTexto(g.tel)].filter(Boolean).join(" · ");
+      var ref="Cotización N° "+g.nro+(g.fecha?" del "+cliFechaTexto(g.fecha):"")+(g.total?" · "+fmt(g.total):"")+(g.nros.length>1?" · "+g.nros.length+" cotizaciones":"");
+      return fila(n++,g.nombre,(datos?esc(datos)+"<br>":"")+esc(ref));
+    }).join("");
+    if(!ind.length&&!cot.length&&estado!=="cargando")h+=nota(estado==="error"?"Sin resultados en tus cotizaciones.":"Sin resultados en el Indicador ni en tus cotizaciones.");
+    box.innerHTML=h;
+  }
+
+  pintar(CLI_IND,"cargando");
+  cliCargar(function(lista){
+    if(cliNorm(inp.value)!==q)return; // ya escribio otra cosa
+    pintar(lista,lista?"ok":"error");
   });
 }
 function cliSetSelect(sel,valor){
@@ -5443,43 +5591,120 @@ function cliSetSelect(sel,valor){
   for(i=0;i<opts.length;i++){var o=cliNorm(opts[i].value);if(o&&(v.indexOf(o)>=0||o.indexOf(v)>=0)){sel.value=opts[i].value;return true;}}
   return false;
 }
-function cliElegir(i){
-  var c=(window._cliRes||[])[i];
-  if(!c)return;
-  var emp=c.tipo==="empresa"||!!(c.empresa&&String(c.empresa).trim())||!!c.rutEmpresa;
-  setTipoCliente(emp?"Empresa":"Particular");
-  document.getElementById("cnombre").value=emp?(c.empresa||c.cliente):c.cliente;
-  // La ficha del Indicador se llama como la persona con la que se habla; si hay
-  // empresa y no se anotó un contacto aparte, esa persona es el contacto.
-  var _cc=document.getElementById("ccontacto");
-  if(_cc)_cc.value=emp?(c.contacto||((c.empresa&&c.cliente&&c.cliente!==c.empresa)?c.cliente:"")):"";
-  var rut=emp?(c.rutEmpresa||c.rut||""):(c.rut||"");
+// Teléfono guardado (con o sin prefijo) -> selector + número del formulario.
+function cliTelPartes(t){
+  var s=String(t||"").trim(), d=s.replace(/\D/g,"");
+  if(!d)return {pre:"+569",num:""};
+  function local(pre,x){var u=x.slice(-8);return {pre:pre,num:u.length>4?u.slice(0,4)+" "+u.slice(4):u};}
+  if(/^\+\s/.test(s))return {pre:"+",num:d};
+  if(/^\+569/.test(s))return local("+569",d.slice(3));
+  if(/^\+562/.test(s))return local("+562",d.slice(3));
+  if(d.length===11&&d.indexOf("569")===0)return local("+569",d);
+  if(d.length===11&&d.indexOf("562")===0)return local("+562",d);
+  if(d.length===9&&d.charAt(0)==="2")return local("+562",d);
+  if(d.length<=9)return local("+569",d);
+  return {pre:"+",num:d};
+}
+// d: {tipo, nombre, contacto, rut, telPre, telNum, dir, com, email, obraDir, obraCom}
+function cliLlenar(d){
+  function comuna(id,v){
+    var sc=document.getElementById(id);
+    if(v&&cliSetSelect(sc,v))setComunaValor(id,sc.value);
+    else setComunaValor(id,v||"");
+  }
+  setTipoCliente(d.tipo);
+  document.getElementById("cnombre").value=d.nombre||"";
+  var cc=document.getElementById("ccontacto");
+  if(cc)cc.value=d.contacto||"";
   var rutEl=document.getElementById("crut");
-  rutEl.value=rut;
+  rutEl.value=d.rut||"";
   if(typeof checkRut==="function")checkRut(rutEl);
-  var pre=document.getElementById("ctel-pre"), num=document.getElementById("ctel-num");
-  var dig=String(c.telefono||"").replace(/\D/g,"");
-  if(dig){
-    if(c.telefonoExtranjero){pre.value="+";num.value=dig;}
-    else{
-      pre.value=c.telefonoFijo?"+562":"+569";
-      var u=dig.slice(-8);
-      num.value=u.slice(0,4)+" "+u.slice(4);
-    }
-  }else{num.value="";}
-  document.getElementById("cdir").value=[c.direccion,c.detalle].filter(Boolean).join(", ");
+  document.getElementById("ctel-pre").value=d.telPre||"+569";
+  document.getElementById("ctel-num").value=d.telNum||"";
+  document.getElementById("cdir").value=d.dir||"";
+  document.getElementById("cemail").value=d.email||"";
   if(typeof limpiarTrabajo==="function")limpiarTrabajo();
-  var _sc=document.getElementById("ccom");
-  if(c.comuna&&cliSetSelect(_sc,c.comuna))setComunaValor("ccom",_sc.value);
-  else setComunaValor("ccom",c.comuna||"");
+  comuna("ccom",d.com);
+  if(d.obraDir){
+    setTrabajoActivo(true);
+    document.getElementById("cobra-dir").value=d.obraDir;
+    comuna("cobra-com",d.obraCom);
+  }
   var inp=document.getElementById("cli-buscar"); if(inp)inp.value="";
   cliCerrarSug();
+}
+function cliAviso(texto){
   var msg=document.getElementById("cli-msg");
-  if(msg){
-    var falta=[]; if(!rut)falta.push("RUT"); if(!dig)falta.push("teléfono"); if(!(c.direccion))falta.push("dirección"); if(!c.comuna)falta.push("comuna");
-    msg.style.display="block";
-    msg.textContent="Datos cargados de «"+c.cliente+"»"+([c.lugar,c.comuna].filter(Boolean).length?" ("+[c.lugar,c.comuna].filter(Boolean).join(" · ")+")":"")+(falta.length?". Falta en el Indicador: "+falta.join(", ")+".":".");
-  }
+  if(!msg)return null;
+  msg.style.display="block";
+  msg.textContent=texto;
+  return msg;
+}
+function cliFaltantes(d){
+  var f=[]; if(!d.rut)f.push("RUT"); if(!d.telNum)f.push("teléfono"); if(!d.dir)f.push("dirección"); if(!d.com)f.push("comuna"); if(!d.email)f.push("correo");
+  return f;
+}
+function cliElegir(i){
+  var e=(window._cliRes||[])[i];
+  if(!e)return;
+  if(e.reg)cliElegirCotizacion(e.reg);
+  else cliElegirIndicador(e.ind,e.cot||[]);
+}
+function cliElegirIndicador(c,cots){
+  var emp=c.tipo==="empresa"||!!(c.empresa&&String(c.empresa).trim())||!!c.rutEmpresa;
+  // Lo que la ficha no tenga se completa con las cotizaciones de ese cliente.
+  function deCot(k){for(var i=0;i<cots.length;i++){if(cots[i][k])return cots[i][k];}return "";}
+  var dig=String(c.telefono||"").replace(/\D/g,"");
+  var tel={pre:"+569",num:""};
+  if(dig){
+    if(c.telefonoExtranjero)tel={pre:"+",num:dig};
+    else{var u=dig.slice(-8);tel={pre:c.telefonoFijo?"+562":"+569",num:u.slice(0,4)+" "+u.slice(4)};}
+  }else tel=cliTelPartes(deCot("tel"));
+  var dir=[c.direccion,c.detalle].filter(Boolean).join(", ");
+  if(!c.direccion){var conDir=deCot("obraDir")||deCot("dir");if(conDir)dir=conDir;}
+  var d={
+    tipo:emp?"Empresa":"Particular",
+    nombre:emp?(c.empresa||c.cliente):c.cliente,
+    // La ficha del Indicador se llama como la persona con la que se habla; si hay
+    // empresa y no se anotó un contacto aparte, esa persona es el contacto.
+    contacto:emp?(c.contacto||((c.empresa&&c.cliente&&c.cliente!==c.empresa)?c.cliente:"")):"",
+    rut:(emp?(c.rutEmpresa||c.rut||""):(c.rut||""))||deCot("rut"),
+    telPre:tel.pre, telNum:tel.num, dir:dir,
+    com:c.comuna||deCot("obraCom")||deCot("com"),
+    email:c.email||deCot("email")
+  };
+  cliLlenar(d);
+  var falta=cliFaltantes(d);
+  cliAviso("Datos cargados de «"+c.cliente+"»"+([c.lugar,c.comuna].filter(Boolean).length?" ("+[c.lugar,c.comuna].filter(Boolean).join(" · ")+")":"")+(falta.length?". Falta: "+falta.join(", ")+".":"."));
+}
+function cliElegirCotizacion(g){
+  var tel=cliTelPartes(g.tel);
+  var d={tipo:g.tipo,nombre:g.nombre,contacto:g.contacto,rut:g.rut,telPre:tel.pre,telNum:tel.num,
+    dir:g.dir,com:g.com,email:g.email,obraDir:g.obraDir,obraCom:g.obraCom};
+  cliLlenar(d);
+  var falta=cliFaltantes(d);
+  var sinGuardar=g.antigua&&(!d.dir||!d.email);
+  var msg=cliAviso("Datos cargados de la cotización N° "+g.nro+" de «"+g.nombre+"»"+(falta.length?". Falta: "+falta.join(", ")+".":".")
+    +(sinGuardar?" Esa cotización es anterior y no dejó guardados dirección ni correo; quedarán guardados al generar la nueva.":""));
+  if(sinGuardar&&msg)cliEnlazarPDF(msg,g.nro);
+}
+// Para las cotizaciones antiguas: deja a mano su PDF, que sí trae todos los datos.
+function cliEnlazarPDF(msg,nro){
+  if(!GAS_URL)return;
+  var texto=msg.textContent;
+  fetchConTope(GAS_URL+"?nro="+encodeURIComponent(nro)+"&key="+encodeURIComponent(GAS_KEY))
+    .then(function(r){return r.json();})
+    .then(function(data){
+      if(msg.textContent!==texto)return; // ya se eligió otro cliente
+      var link=data&&!data.error?String(data.link||"").trim():"";
+      if(!/^https:\/\//.test(link))return;
+      var a=document.createElement("a");
+      a.href=link;a.target="_blank";a.rel="noopener";
+      a.textContent="Ver el PDF N° "+nro;
+      a.style.cssText="display:block;margin-top:4px;color:var(--cy);font-weight:700";
+      msg.appendChild(a);
+    })
+    .catch(function(){});
 }
 
 function completarDesdeIndicador(faltan, delHistorial){
