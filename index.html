@@ -1194,14 +1194,20 @@ function agregarMatNuevo(){
   var nombre=document.getElementById("new-mat-nombre").value.trim();
   var tipo=document.getElementById("new-mat-tipo").value.trim()||"Materiales Estándar";
   var precio=parseFloat(document.getElementById("new-mat-precio").value)||0;
-  if(!nombre||!precio){alert("Completa nombre y precio.");return;}
+  var costo=parsePrecio((document.getElementById("new-mat-costo")||{}).value);
+  if(!nombre||!precio){alert("Completa nombre y precio (o costo y % de ganancia).");return;}
   var id="mat_"+Date.now();
-  MAT_LIST.push({id:id,nombre:nombre,tipo:tipo,precio:precio});
+  var item={id:id,nombre:nombre,tipo:tipo,precio:precio,mod:Date.now()};
+  if(costo>0){item.costo=costo;item.pct=pctSobreCosto(precio,costo);}
+  MAT_LIST.push(item);
   saveMatList();
   renderMatAdmin();
   document.getElementById("new-mat-nombre").value="";
   document.getElementById("new-mat-tipo").value="";
   document.getElementById("new-mat-precio").value="";
+  var c=document.getElementById("new-mat-costo");if(c)c.value="";
+  var pc=document.getElementById("new-mat-pct");if(pc)pc.value=ADM_PCT_DEF;
+  admFormCosto("new-mat","");
 }
 
 function renderMatAdmin(){renderListaAdmin("mat");}
@@ -1856,7 +1862,7 @@ var ADM_LISTA_DEF={
     intro:"Edita, agrega, elimina y reordena las instalaciones. Los cambios se aplican al instante.",
     addTitle:"+ Agregar Nueva Instalación",addBtn:"+ Agregar Instalación",pre:"new-inst",
     nombreLbl:"Nombre",nombrePh:"Ej: Instalación Split Muro 30.000 BTU",tipoLbl:"Tipo / Grupo",tipoPh:"Ej: Split Muro",precioPh:"150000"},
-  mat:{target:"matlista",render:"renderMatAdmin",mover:"moverMat",del:"eliminarMat",add:"agregarMatNuevo",
+  mat:{target:"matlista",conCosto:true,render:"renderMatAdmin",mover:"moverMat",del:"eliminarMat",add:"agregarMatNuevo",
     intro:"Edita, agrega, elimina y reordena los materiales. Los cambios se aplican al instante.",
     addTitle:"+ Agregar Nuevo Material",addBtn:"+ Agregar Material",pre:"new-mat",
     nombreLbl:"Nombre",nombrePh:"Ej: Materiales Premium",tipoLbl:"Tipo / Segmento",tipoPh:"Ej: Materiales Estándar",precioPh:"150000"},
@@ -1879,7 +1885,39 @@ var ADM_LISTA_DEF={
 };
 function admResumenItem(it){
   var p=parseFloat(it.precio)||0;
-  return '— '+fmt(p)+' neto · '+fmt(Math.round(p*(1+IVA)))+' c/IVA'+(p>0?'':' <span class="adm-warn">⚠ sin precio</span>');
+  var c=parseFloat(it.costo)||0,g='';
+  if(c>0&&p>0)g=p<c?' <span class="adm-warn">⚠ bajo el costo (pierdes '+fmt(c-p)+')</span>':' · ganas '+fmt(p-c)+' ('+fmtPct((p-c)/c*100)+' %)';
+  return '— '+fmt(p)+' neto · '+fmt(Math.round(p*(1+IVA)))+' c/IVA'+g+(p>0?'':' <span class="adm-warn">⚠ sin precio</span>');
+}
+// ── Costo y % de ganancia (materiales, v39) ──
+// Igual que en equipos: precio neto = costo + %. La primera vez que se anota el
+// costo de un item que ya tenia precio, el precio NO cambia: se calcula que %
+// se esta ganando hoy. Desde ahi, cambiar el costo o el % mueve el precio, y
+// escribir el precio a mano recalcula el %.
+var ADM_PCT_DEF=25;
+function pctSobreCosto(precio,costo){return (precio/costo-1)*100;}
+function precioConPct(costo,pct){return Math.round(costo*(1+pct/100));}
+function pctCampo(n){return (n===undefined||n===null||isNaN(n))?"":String(Math.round(n*100)/100).replace(".",",");}
+function admSetPrecioCosto(x,campo,val){
+  var vacio=String(val==null?"":val).trim()==="",n=parsePrecio(val);
+  if(campo==="costo"){
+    if(!(n>0)){delete x.costo;delete x.pct;return;}
+    x.costo=n;
+    if(x.pct===undefined)x.pct=x.precio>0?pctSobreCosto(x.precio,n):ADM_PCT_DEF;
+    x.precio=precioConPct(n,x.pct);
+  }else if(campo==="pct"){
+    if(vacio){if(x.costo>0)x.pct=pctSobreCosto(x.precio,x.costo);else delete x.pct;return;}
+    x.pct=n;
+    if(x.costo>0)x.precio=precioConPct(x.costo,n);
+  }else{
+    x.precio=n;
+    if(x.costo>0)x.pct=pctSobreCosto(n,x.costo);
+  }
+}
+function admGananciaHTML(it){
+  var c=parseFloat(it.costo)||0,p=parseFloat(it.precio)||0;
+  if(!(c>0))return '<span style="color:var(--txt3);font-size:13px;font-weight:600">Anota el costo</span>';
+  return '<span style="color:'+(p<c?'#e74c3c':'var(--cy)')+'">'+(p<c?'−':'')+fmt(Math.abs(p-c))+'</span>';
 }
 function toggleItemAdm(ns,id){
   var k=ns+':'+id;
@@ -1893,12 +1931,13 @@ function admSetItem(ns,id,campo,val,el){
   var cfg=ADM_LISTAS[ns];
   var x=cfg.get().find(function(i){return i.id===id;});
   if(!x)return;
-  if(campo==="precio")x.precio=parsePrecio(val);
+  if(campo==="precio"||campo==="costo"||campo==="pct")admSetPrecioCosto(x,campo,val);
   else{
     val=String(val==null?"":val).trim();
     if(!val){cfg.render();return;}
     x[campo]=val;
   }
+  x.mod=Date.now(); // para que este cambio gane al sincronizar con otros equipos
   cfg.save();
   if(campo==="tipo"){cfg.render();return;}
   var card=el&&el.closest?el.closest(".adm-eq"):null;
@@ -1907,13 +1946,17 @@ function admSetItem(ns,id,campo,val,el){
   if(civa)civa.textContent=fmt(Math.round((parseFloat(x.precio)||0)*(1+IVA)));
   var sm=card.querySelector(".adm-eq-sum");
   if(sm)sm.innerHTML=admResumenItem(x);
+  var vals={costo:x.costo>0?x.costo:"",pct:pctCampo(x.pct),precio:parseFloat(x.precio)||0};
+  Object.keys(vals).forEach(function(k){var f=card.querySelector('[data-f="'+k+'"]');if(f)f.value=vals[k];});
+  var gan=card.querySelector(".gan-val");
+  if(gan)gan.innerHTML=admGananciaHTML(x);
 }
 // Renombra el tipo de todo un grupo a la vez (el titulo de la franja).
 function admRenombrarTipo(ns,clave,val){
   var cfg=ADM_LISTAS[ns];
   val=String(val==null?"":val).trim();
   if(!val){cfg.render();return;}
-  cfg.get().forEach(function(it){if((it.tipo||"").trim().toLowerCase()===clave)it.tipo=val;});
+  cfg.get().forEach(function(it){if((it.tipo||"").trim().toLowerCase()===clave){it.tipo=val;it.mod=Date.now();}});
   cfg.save();
   cfg.render();
 }
@@ -1949,8 +1992,13 @@ function renderListaAdmin(ns){
       if(isOpen){
         html+='<div class="ai" style="flex-direction:column;gap:10px;padding:14px;border-top:1px solid var(--brd)">'
           +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end;width:100%">'
-          +'<div><div style="'+lbl+'">'+(d.tipoLbl||"Tipo")+'</div><input type="text" style="'+si+'" value="'+esc(it.tipo)+'" data-ns="'+ns+'" data-cid="'+esc(it.id)+'" onchange="admSetItem(this.dataset.ns,this.dataset.cid,\'tipo\',this.value,this)"></div>'
-          +'<div><div style="'+lbl+'">Precio Neto $</div><input type="text" inputmode="numeric" style="'+si+'" value="'+(parseFloat(it.precio)||0)+'" data-ns="'+ns+'" data-cid="'+esc(it.id)+'" onchange="admSetItem(this.dataset.ns,this.dataset.cid,\'precio\',this.value,this)"></div>'
+          +'<div'+(d.conCosto?' style="grid-column:1/-1"':'')+'><div style="'+lbl+'">'+(d.tipoLbl||"Tipo")+'</div><input type="text" style="'+si+'" value="'+esc(it.tipo)+'" data-ns="'+ns+'" data-cid="'+esc(it.id)+'" onchange="admSetItem(this.dataset.ns,this.dataset.cid,\'tipo\',this.value,this)"></div>'
+          +(d.conCosto
+            ?'<div><div style="'+lbl+'">Costo Neto $</div><input type="text" inputmode="numeric" data-f="costo" placeholder="Lo que te cuesta" style="'+sa+';font-weight:700" value="'+(it.costo>0?it.costo:'')+'" data-ns="'+ns+'" data-cid="'+esc(it.id)+'" onchange="admSetItem(this.dataset.ns,this.dataset.cid,\'costo\',this.value,this)"></div>'
+             +'<div><div style="'+lbl+'">% Gan.</div><input type="text" inputmode="decimal" data-f="pct" placeholder="%" style="'+si+';font-weight:700" value="'+pctCampo(it.pct)+'" data-ns="'+ns+'" data-cid="'+esc(it.id)+'" onchange="admSetItem(this.dataset.ns,this.dataset.cid,\'pct\',this.value,this)"></div>'
+             +'<div><div style="'+lbl+'">Ganancia $</div><div class="gan-val" style="font-size:16px;font-weight:700;padding:9px 2px">'+admGananciaHTML(it)+'</div></div>'
+            :'')
+          +'<div><div style="'+lbl+'">Precio Neto $</div><input type="text" inputmode="numeric" data-f="precio" style="'+si+'" value="'+(parseFloat(it.precio)||0)+'" data-ns="'+ns+'" data-cid="'+esc(it.id)+'" onchange="admSetItem(this.dataset.ns,this.dataset.cid,\'precio\',this.value,this)"></div>'
           +'<div><div style="'+lbl+'">Precio c/IVA</div><div class="civa-val" style="font-size:16px;font-weight:700;color:var(--grn);padding:9px 2px">'+fmt(pventa)+'</div></div>'
           +'</div>'
           +'<div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap">'
@@ -1974,11 +2022,33 @@ function renderListaAdmin(ns){
         +'<div><div style="'+lbl+'">'+d.nombreLbl+'</div><input type="text" id="'+d.pre+'-nombre" placeholder="'+d.nombrePh+'" style="'+sa+'"></div>'
         +'<div><div style="'+lbl+'">'+d.tipoLbl+'</div><input type="text" id="'+d.pre+'-tipo" list="'+d.pre+'-tipo-list" placeholder="'+d.tipoPh+'" style="'+sa+'"><datalist id="'+d.pre+'-tipo-list">'+tiposList+'</datalist></div>'
         +'</div>')
-    +'<div><div style="'+lbl+'">Precio Neto $</div><input type="number" id="'+d.pre+'-precio" placeholder="'+d.precioPh+'" style="'+sa+'"></div>'
+    +(d.conCosto
+      ?'<div style="display:grid;grid-template-columns:2fr 1fr;gap:8px">'
+        +'<div><div style="'+lbl+'">Costo Neto $</div><input type="text" inputmode="numeric" id="'+d.pre+'-costo" placeholder="Lo que te cuesta (opcional)" style="'+sa+'" oninput="admFormCosto(\''+d.pre+'\',\'costo\')"></div>'
+        +'<div><div style="'+lbl+'">% Ganancia</div><input type="text" inputmode="decimal" id="'+d.pre+'-pct" value="'+ADM_PCT_DEF+'" style="'+sa+'" oninput="admFormCosto(\''+d.pre+'\',\'pct\')"></div>'
+        +'</div>'
+      :'')
+    +'<div><div style="'+lbl+'">Precio Neto $</div><input type="number" id="'+d.pre+'-precio" placeholder="'+d.precioPh+'" style="'+sa+'"'+(d.conCosto?' oninput="admFormCosto(\''+d.pre+'\',\'precio\')"':'')+'></div>'
+    +(d.conCosto?'<div id="'+d.pre+'-gan" style="font-size:14px;font-weight:700;color:var(--cy);min-height:18px"></div>':'')
     +'<button onclick="'+d.add+'()" style="background:var(--acc);color:#1a1a1a;border:none;padding:13px;border-radius:var(--rs);font-size:15px;font-weight:700;cursor:pointer;width:100%">'+d.addBtn+'</button>'
     +'</div>';
 
   pintarAdmin(document.getElementById(d.target),html);
+  if(d.conCosto)admFormCosto(d.pre,"");
+}
+// Formulario «Agregar nuevo»: costo o % llenan el precio; el precio escrito a
+// mano recalcula el %. Abajo se ve cuanto se gana antes de agregar.
+function admFormCosto(pre,campo){
+  var c=document.getElementById(pre+"-costo"),pc=document.getElementById(pre+"-pct"),
+      pr=document.getElementById(pre+"-precio"),g=document.getElementById(pre+"-gan");
+  if(!c||!pc||!pr)return;
+  var costo=parsePrecio(c.value);
+  if(costo>0){
+    if(campo==="precio"){if(parsePrecio(pr.value)>0)pc.value=pctCampo(pctSobreCosto(parsePrecio(pr.value),costo));}
+    else if(campo&&pc.value.trim()!=="")pr.value=precioConPct(costo,parsePrecio(pc.value));
+  }
+  var precio=parsePrecio(pr.value);
+  if(g)g.textContent=(costo>0&&precio>0)?"Ganancia "+fmt(precio-costo)+" · precio c/IVA "+fmt(wIVA(precio)):"";
 }
 
 function renderPackAdmin(){renderListaAdmin("pack");}
@@ -4489,7 +4559,12 @@ function nuevaVariante(){
 function mergeById(local,remote){
   var byId={};
   (remote||[]).forEach(function(it){byId[it.id]=it;});
-  (local||[]).forEach(function(it){byId[it.id]=it;});
+  // Gana la copia local, salvo que la de la nube se haya editado despues (mod):
+  // sin esto, un equipo con la lista vieja deshacia el costo o precio nuevo.
+  (local||[]).forEach(function(it){
+    var r=byId[it.id];
+    byId[it.id]=(r&&(r.mod||0)>(it.mod||0))?r:it;
+  });
   return Object.keys(byId).map(function(k){return byId[k];});
 }
 
@@ -8165,7 +8240,7 @@ if("serviceWorker" in navigator){
         costo:getCosto(p),pct:gPct(p)};
     });
     LISTAS.forEach(function(l){
-      (window[l[1]]||[]).forEach(function(i){m[l[2]+"|"+i.id]={sec:l[2],nombre:i.nombre,precio:i.precio};});
+      (window[l[1]]||[]).forEach(function(i){m[l[2]+"|"+i.id]={sec:l[2],nombre:i.nombre,precio:i.precio,costo:i.costo,pct:i.pct};});
     });
     return m;
   }
@@ -8248,7 +8323,7 @@ if("serviceWorker" in navigator){
     var NOM={costo:"Costo",pct:"% ganancia",precio:"Precio neto"};
     cont.innerHTML=h.slice(0,150).map(function(x){
       var esPct=x.c==="pct";
-      var f=function(v){return esPct?v+" %":fmt(v);};
+      var f=function(v){return esPct?fmtPct(v)+" %":fmt(v);};
       var delta=(!esPct&&x.a>0)?((x.d-x.a)/x.a*100):null;
       var sube=x.d>x.a;
       return '<div class="hist-f"><div style="min-width:0"><div class="adm-r-t">'+esc(x.n)+'</div>'
