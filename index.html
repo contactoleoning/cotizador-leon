@@ -303,6 +303,8 @@ textarea.adm-tipo-nom{flex:1 1 140px;min-width:0;background:transparent;border:n
 .mg-desc-tot{border-top:1px solid var(--brd2);margin-top:4px;padding-top:6px}
 #cyber-aviso{font-size:14px;font-weight:700;color:var(--cy);margin:-8px 0 14px;padding:8px 12px;border-left:3px solid var(--cy);background:var(--bg3);border-radius:0 var(--rs) var(--rs) 0}
 #cyber-aviso .dsc-s{margin-top:3px}
+#cyber-aviso .cy-max{margin-top:6px;color:var(--txt)}
+#cyber-aviso .cy-alerta{margin-top:6px;color:var(--red)}
 #mg-ver{background:transparent;border:1px solid var(--brd2);color:var(--txt2);border-radius:20px;padding:5px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:"DM Sans",sans-serif}
 /* ── Pedido a proveedores ── */
 #pedido-modal{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.7);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 12px}
@@ -461,46 +463,46 @@ try{if(localStorage.getItem("cot_tema")==="claro")document.documentElement.setAt
       <span style="font-size:17px;font-weight:700;color:var(--cy);flex:1">Descuento Global</span>
       <select id="cyberdisc" onfocus="this.dataset.prev=this.value" onchange="cambiarDescuentoGlobal(this)" style="max-width:220px;border-color:var(--cy)">
         <option value="0">Sin descuento</option>
-        <option value="1">1 pts de descuento</option>
-        <option value="2">2 pts de descuento</option>
-        <option value="3">3 pts de descuento</option>
-        <option value="4">4 pts de descuento</option>
-        <option value="5">5 pts de descuento</option>
-        <option value="6">6 pts de descuento</option>
-        <option value="7">7 pts de descuento</option>
-        <option value="8">8 pts de descuento</option>
-        <option value="9">9 pts de descuento</option>
-        <option value="10">10 pts de descuento</option>
-        <option value="11">11 pts de descuento</option>
-        <option value="12">12 pts de descuento</option>
-        <option value="13">13 pts de descuento</option>
-        <option value="14">14 pts de descuento</option>
-        <option value="15">15 pts de descuento</option>
-        <option value="16">16 pts de descuento</option>
-        <option value="17">17 pts de descuento</option>
-        <option value="18">18 pts de descuento</option>
-        <option value="19">19 pts de descuento</option>
-        <option value="20">20 pts de descuento</option>
-        <option value="21">21 pts de descuento</option>
-        <option value="22">22 pts de descuento</option>
-        <option value="23">23 pts de descuento</option>
-        <option value="24">24 pts de descuento</option>
-        <option value="25">25 pts de descuento</option>
-        <option value="26">26 pts de descuento</option>
-        <option value="27">27 pts de descuento</option>
-        <option value="28">28 pts de descuento</option>
-        <option value="29">29 pts de descuento</option>
-        <option value="30">30 pts de descuento</option>
-        <option value="31">31 pts de descuento</option>
-        <option value="32">32 pts de descuento</option>
-        <option value="33">33 pts de descuento</option>
-        <option value="34">34 pts de descuento</option>
-        <option value="35">35 pts de descuento</option>
-        <option value="36">36 pts de descuento</option>
-        <option value="37">37 pts de descuento</option>
-        <option value="38">38 pts de descuento</option>
-        <option value="39">39 pts de descuento</option>
-        <option value="40">40 pts de descuento</option>
+        <option value="1">1 % de descuento</option>
+        <option value="2">2 % de descuento</option>
+        <option value="3">3 % de descuento</option>
+        <option value="4">4 % de descuento</option>
+        <option value="5">5 % de descuento</option>
+        <option value="6">6 % de descuento</option>
+        <option value="7">7 % de descuento</option>
+        <option value="8">8 % de descuento</option>
+        <option value="9">9 % de descuento</option>
+        <option value="10">10 % de descuento</option>
+        <option value="11">11 % de descuento</option>
+        <option value="12">12 % de descuento</option>
+        <option value="13">13 % de descuento</option>
+        <option value="14">14 % de descuento</option>
+        <option value="15">15 % de descuento</option>
+        <option value="16">16 % de descuento</option>
+        <option value="17">17 % de descuento</option>
+        <option value="18">18 % de descuento</option>
+        <option value="19">19 % de descuento</option>
+        <option value="20">20 % de descuento</option>
+        <option value="21">21 % de descuento</option>
+        <option value="22">22 % de descuento</option>
+        <option value="23">23 % de descuento</option>
+        <option value="24">24 % de descuento</option>
+        <option value="25">25 % de descuento</option>
+        <option value="26">26 % de descuento</option>
+        <option value="27">27 % de descuento</option>
+        <option value="28">28 % de descuento</option>
+        <option value="29">29 % de descuento</option>
+        <option value="30">30 % de descuento</option>
+        <option value="31">31 % de descuento</option>
+        <option value="32">32 % de descuento</option>
+        <option value="33">33 % de descuento</option>
+        <option value="34">34 % de descuento</option>
+        <option value="35">35 % de descuento</option>
+        <option value="36">36 % de descuento</option>
+        <option value="37">37 % de descuento</option>
+        <option value="38">38 % de descuento</option>
+        <option value="39">39 % de descuento</option>
+        <option value="40">40 % de descuento</option>
       </select>
     </div>
     <div id="avisoprecios" style="display:none"></div>
@@ -1325,7 +1327,7 @@ function renderEmpresaAdmin(){
     +'</div><div class="gl adm-tipo">Ganancia mínima en equipos — no sale en el PDF</div><div class="adm-eq" style="padding:14px 14px 10px">'
     +'<div style="'+lbl+'">% mínimo de ganancia sobre el costo</div>'
     +'<input type="number" min="0" max="100" step="any" style="'+sa+';max-width:140px" value="'+esc(fmtPct(pisoGanancia()).replace(",","."))+'" onchange="var v=parseFloat(String(this.value).replace(\',\',\'.\'));setOv(\''+EMPRESA_PDF_ID+'\',\'gananciaMinima\',isFinite(v)&&v>=0?Math.min(100,v):10);if(typeof renderCarrito===\'function\')renderCarrito();">'
-    +'<div style="font-size:13px;color:var(--txt2);margin-top:8px">En el cotizador, el descuento de un equipo o de un material con costo anotado se escribe en <b>puntos de ganancia</b>: uno al 25 % con 10 puntos queda al 15 % sobre el costo. Si un descuento (de línea más el global) deja una de esas líneas bajo este mínimo, el cotizador pide confirmar y ofrece el máximo permitido.</div>'
+    +'<div style="font-size:13px;color:var(--txt2);margin-top:8px">En el cotizador, el descuento de un equipo o de un material con costo anotado se escribe en <b>puntos de ganancia</b>: uno al 25 % con 10 puntos queda al 15 % sobre el costo. Si un descuento (de línea más el global) deja una de esas líneas bajo este mínimo, el cotizador pide confirmar y ofrece el máximo permitido. El <b>descuento global</b>, en cambio, es un % sobre el neto, igual para todas las líneas, y el cotizador avisa hasta cuánto puedes rebajar.</div>'
     +'</div>';
 }
 
@@ -3330,17 +3332,50 @@ function sincronizarDescuentos(){
   });
 }
 function descGlobalActual(){var s=document.getElementById("cyberdisc");return parseInt(s?s.value:0)||0;}
-// ── Descuento GLOBAL en puntos (v37, 2026-11-30) ──
-// Misma regla que el de línea: en un equipo o material con costo, el global resta
-// puntos de ganancia (costo×cy/100), no % del precio. En líneas sin costo
-// (instalación…) sigue siendo % sobre su precio ya descontado. Todo monto del
-// global sale de aquí: pantalla, PDF, WhatsApp, borrador, registro e Indicador.
+// ── Descuento GLOBAL en % sobre el neto (v41, 2026-12-02) ──
+// A diferencia del descuento por línea, el global es un % del precio ya
+// descontado, igual para todas las líneas: el cliente ve el mismo número en
+// todo. Cuánto se puede rebajar sin tocar la ganancia lo avisa maxGlobal().
+// Todo monto del global sale de aquí: pantalla, PDF, WhatsApp, borrador,
+// registro e Indicador.
 function montoGlobalLinea(it,cy,disc){
   if(!(cy>0)||!it)return 0;
   var c=it.cant||1,d=(disc==null?(it.disc||0):disc),base=it.neto*c*(1-d/100);
-  var costo=costoLinea(it);
-  var m=(costo&&it.neto>0)?costo*c*cy/100:base*cy/100;
-  return Math.max(0,Math.min(base,m));
+  return Math.max(0,Math.min(base,base*cy/100));
+}
+// Mayor % global que deja TODAS las líneas con costo (equipos y materiales) con
+// al menos minGan % de ganancia sobre el costo. null si no hay líneas con costo.
+function maxGlobal(lista,minGan){
+  var max=null;
+  (lista||[]).forEach(function(it){
+    var costo=costoLinea(it),neto=it.neto*(1-(it.disc||0)/100);
+    if(!(costo>0)||!(neto>0))return;
+    var g=(1-costo*(1+minGan/100)/neto)*100;
+    if(max===null||g<max)max=g;
+  });
+  // 0.05: el redondeo a pesos del precio no debe convertir un 12 en 11,9
+  return max===null?null:Math.max(0,Math.floor(max*10+0.05)/10);
+}
+// Presupuesto del descuento global: la ganancia de equipos + materiales, sumada.
+// tope = todo (quedar al costo, casos especiales) sin que ninguna línea quede
+// bajo el costo; normal = dejando el mínimo de ganancia. Montos en pesos netos.
+function margenGlobal(lista){
+  var eq=0,mat=0,costos=0,sN=0,hayEq=false,hayMat=false;
+  (lista||[]).forEach(function(it){
+    var c=it.cant||1,neto=it.neto*c*(1-(it.disc||0)/100),costo=costoLinea(it);
+    sN+=neto;
+    if(!(costo>0))return;
+    costos+=costo*c;
+    if(it.esEquipo){eq+=neto-costo*c;hayEq=true;}else{mat+=neto-costo*c;hayMat=true;}
+  });
+  if(!hayEq&&!hayMat)return null;
+  var suma=eq+mat,porLinea=sN*maxGlobal(lista,0)/100;
+  var tope=Math.max(0,Math.round(Math.min(suma,porLinea)));
+  var normal=Math.max(0,Math.min(tope,Math.round(suma-costos*pisoGanancia()/100)));
+  // % entero del selector que no se pasa del monto
+  var pct=function(m){return sN>0?Math.floor(m/sN*100+0.005):0;};
+  return {eq:Math.round(eq),mat:Math.round(mat),suma:Math.round(suma),hayEq:hayEq,hayMat:hayMat,
+    tope:tope,normal:normal,pctTope:pct(tope),pctNormal:pct(normal),limitaLinea:porLinea<suma-1};
 }
 function montoGlobal(lista,cy){
   if(!(cy>0))return 0;
@@ -3354,10 +3389,11 @@ function ganLinea(it,disc,cy){
   var precio=(it.neto*c*(1-(disc||0)/100)-montoGlobalLinea(it,cy,disc||0))/c;
   return (precio-costo)/costo*100;
 }
-// Máximo de puntos de línea que respeta el piso, contando el global (también en puntos).
+// Máximo de puntos de línea que respeta el piso, contando el global (en % del precio).
 function maxPtsLinea(it,cy){
   var costo=costoLinea(it);if(!costo)return 0;
-  var m=it.neto/costo*100-100-pisoGanancia()-(cy||0);
+  var f=1-(cy||0)/100;if(!(f>0))return 0;
+  var m=it.neto/costo*100-(100+pisoGanancia())/f;
   return Math.max(0,Math.floor(m*10+1e-6)/10); // 1e-6: que 124,99999… no baje a 14,9
 }
 function changeItemDisc(i,val){
@@ -3371,7 +3407,7 @@ function changeItemDisc(i,val){
   if(n>0&&gan<piso-0.05){
     var m=maxPtsLinea(it,cy);
     var ok=confirm("Con "+fmtPct(n)+" puntos menos, «"+it.desc+"» te deja "+fmtPct(gan)+" % de ganancia sobre el costo"
-      +(cy>0?" (contando el descuento global de "+cy+" pts)":"")
+      +(cy>0?" (contando el descuento global de "+cy+" %)":"")
       +", bajo tu mínimo de "+fmtPct(piso)+" %.\n\nAceptar: dejarlo así igual.\nCancelar: usar el máximo que respeta tu mínimo ("+fmtPct(m)+" puntos).");
     if(!ok)n=m;
   }
@@ -3380,16 +3416,17 @@ function changeItemDisc(i,val){
   renderCarrito();
 }
 // El descuento global se aplica sobre el precio y se suma al de cada línea:
-// si deja alguna línea con costo bajo el piso, se pide confirmar antes de aplicarlo.
+// si pasa de lo normal o del tope (margenGlobal), se pide confirmar.
 function cambiarDescuentoGlobal(sel){
   var cy=parseInt(sel.value)||0,prev=parseInt(sel.dataset.prev||"0")||0;
   if(cy>prev){
-    var piso=pisoGanancia(),bajas=0;
     sincronizarDescuentos();
-    carrito.forEach(function(it){var g=ganLinea(it,it.disc,cy);if(g!=null&&g<piso-0.05)bajas++;});
-    if(bajas&&!confirm("Con el descuento global de "+cy+" pts, "+bajas+(bajas===1?" línea queda":" líneas quedan")
-      +" bajo tu mínimo de "+fmtPct(piso)+" % de ganancia sobre el costo.\n\n¿Aplicarlo igual?")){
-      sel.value=String(prev);return;
+    var m=margenGlobal(carrito);
+    if(m){
+      var d=montoGlobal(carrito,cy),q=null;
+      if(d>m.tope+1)q="Con "+cy+" % descuentas "+fmt(d)+" y tu tope es "+fmt(m.tope)+": te pasas por "+fmt(d-m.tope)+".";
+      else if(d>m.normal+1)q="Caso especial: con "+cy+" % descuentas "+fmt(d)+". Respetando tu mínimo de "+fmtPct(pisoGanancia())+" % podías hasta "+fmt(m.normal)+" ("+m.pctNormal+" %).";
+      if(q&&!confirm(q+"\n\n¿Aplicarlo igual?")){sel.value=String(prev);return;}
     }
   }
   sel.dataset.prev=sel.value;
@@ -3444,8 +3481,8 @@ function renderCarrito(){
             :'Descuento −'+fmtPct(disc)+' %')
           +' · −'+fmt(p.neto*cant*disc/100)+' neto</div>'
         :'')
-      +(cyberPct>0&&p.neto>0
-        ?'<div class="dsc-s">Con el global de '+cyberPct+' pts, el cliente ve −'+fmtPct(100-(p.neto*cant*(1-disc/100)-montoGlobalLinea(p,cyberPct))/(p.neto*cant)*100)+' % en esta línea</div>'
+      +(cyberPct>0&&disc>0&&p.neto>0
+        ?'<div class="dsc-s">Con el global de '+cyberPct+' %, el cliente ve −'+fmtPct(100-(p.neto*cant*(1-disc/100)-montoGlobalLinea(p,cyberPct))/(p.neto*cant)*100)+' % en esta línea</div>'
         :'')
       +'</div>'
       +'<div style="display:flex;align-items:center;gap:8px">'
@@ -8168,10 +8205,8 @@ if("serviceWorker" in navigator){
     // ── Aviso interno de descuentos (v36): qué escribiste, qué ve el cliente y
     // cuánta ganancia te cuesta. Solo en pantalla; el PDF no cambia.
     var t=totalesCarrito(),pc=function(n){return fmtPct(n)+' %';};
-    // Qué significan los puntos del global en esta cotización (con costo vs. resto).
-    var otrosGlobal=t.dM-eqGlobal>0.5;
-    var notaGlobal=(totCosto>0&&eqGlobal>0?'En '+que+' te cuesta '+fmtPct(eqGlobal/totCosto*100)+' pts de ganancia, lo mismo que escribiste':'')
-      +(otrosGlobal?(totCosto>0&&eqGlobal>0?'; en ':'En ')+'instalación y lo demás sin costo es '+t.cyberPct+' % de su precio':'')+'.';
+    // Cuánta ganancia cuesta el global en las líneas con costo.
+    var notaGlobal=totCosto>0&&eqGlobal>0?'En '+que+' te cuesta '+fmtPct(eqGlobal/totCosto*100)+' pts de ganancia.':'';
     if(t.dL>0.5||t.dM>0){
       var dd='<div class="mg-desc"><div class="mg-desc-t">Aviso de descuentos · solo para ti, no sale en el PDF</div>';
       if(t.dL>0.5){
@@ -8179,7 +8214,7 @@ if("serviceWorker" in navigator){
         if(verGan&&totCosto>0&&eqLista-eqLinea>0.5)dd+='<div class="mg-desc-n">En '+que+' te cuesta '+fmtPct((eqLista-eqLinea)/totCosto*100)+' pts de ganancia.</div>';
       }
       if(t.dM>0){
-        dd+='<div class="mg-desc-f"><span>Descuento global '+t.cyberPct+' pts · el cliente ve</span><span>−'+pc(t.pctGlobal)+' · −'+fmt(t.dM)+'</span></div>';
+        dd+='<div class="mg-desc-f"><span>Descuento global '+t.cyberPct+' % sobre el neto · el cliente ve</span><span>−'+pc(t.pctGlobal)+' · −'+fmt(t.dM)+'</span></div>';
         if(verGan)dd+='<div class="mg-desc-n">'+notaGlobal+'</div>';
       }
       dd+='<div class="mg-desc-f mg-desc-tot"><span><b>Descuento total que ve el cliente</b> (contra el valor de lista)</span><span>−'+pc((t.lista-t.nD)/t.lista*100)+' · −'+fmt(t.lista-t.nD)+'</span></div>';
@@ -8193,11 +8228,32 @@ if("serviceWorker" in navigator){
       cs.parentNode.parentNode.insertBefore(ca,cs.parentNode.nextSibling);
     }
     if(ca){
-      if(t.dM>0){
-        ca.style.display="";
-        ca.innerHTML='Pusiste '+t.cyberPct+' pts → el cliente ve −'+pc(t.pctGlobal)+' sobre el subtotal (−'+fmt(t.dM)+' neto) y −'+pc((t.lista-t.nD)/t.lista*100)+' en total contra el valor de lista.'
-          +(verGan?'<div class="dsc-s">'+notaGlobal+'</div>':'');
-      }else{ca.style.display="none";ca.innerHTML="";}
+      var av='';
+      if(t.dM>0)av+='Global '+t.cyberPct+' % → −'+fmt(t.dM)+' neto. En total el cliente ve −'+pc((t.lista-t.nD)/t.lista*100)+' contra el valor de lista.'
+        +(verGan&&notaGlobal?'<div class="dsc-s">'+notaGlobal+'</div>':'');
+      // Cuánto se puede descontar: la ganancia de equipos + materiales (v41).
+      var m=margenGlobal(window.carrito);
+      if(m){
+        var det=[];
+        if(m.hayEq)det.push('equipos '+fmt(m.eq));
+        if(m.hayMat)det.push('materiales '+fmt(m.mat));
+        av+='<div class="cy-max">';
+        if(verGan){
+          av+='<div class="dsc-s">Tu ganancia: '+det.join(' + ')+(det.length>1?' = <b>'+fmt(m.suma)+'</b>':'')+'</div>'
+            +'<div>Tienes permitido descontar en el global hasta <b>'+fmt(m.tope)+'</b> (en el selector, hasta '+m.pctTope+' %): solo en casos especiales, quedas al costo.</div>'
+            +'<div class="dsc-s">Normal, dejando tu mínimo de '+fmtPct(pisoGanancia())+' %: hasta '+fmt(m.normal)+' ('+m.pctNormal+' %).</div>';
+          if(m.limitaLinea)av+='<div class="dsc-s">El tope es menor que la suma porque una línea gana menos: con más, esa línea queda bajo el costo.</div>';
+          if(t.dM>0&&t.dM<=m.tope+1)av+='<div class="dsc-s">Con este global usas '+fmt(t.dM)+' y te quedan '+fmt(Math.max(0,m.tope-t.dM))+'.</div>';
+        }else{
+          av+='<div>Global permitido: hasta <b>'+m.pctNormal+' %</b> normal y '+m.pctTope+' % en casos especiales.</div>';
+        }
+        av+='</div>';
+        if(t.dM>m.tope+1)av+='<div class="cy-alerta">⚠ Te pasaste del tope'+(verGan?' por '+fmt(t.dM-m.tope):'')
+          +(t.cyberPct>maxGlobal(window.carrito,0)+0.05?': hay líneas que vendes bajo el costo.':': descuentas más de lo que ganas en '+que+'.')+'</div>';
+        else if(t.dM>m.normal+1)av+='<div class="cy-alerta">⚠ Estás bajo tu mínimo de ganancia: solo para casos especiales.</div>';
+      }
+      ca.style.display=av?"":"none";
+      ca.innerHTML=av;
     }
     if(bajas)h+='<div class="mg-aviso">⚠ '+bajas+(bajas===1?' línea deja':' líneas dejan')+' menos de '+fmtPct(pisoGanancia())+' % de ganancia sobre el costo (tu mínimo).</div>';
     if(totCosto>0){
