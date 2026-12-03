@@ -3358,7 +3358,8 @@ function maxGlobal(lista,minGan){
 }
 // Presupuesto del descuento global: la ganancia de equipos + materiales, sumada.
 // tope = todo (quedar al costo, casos especiales) sin que ninguna línea quede
-// bajo el costo; normal = dejando el mínimo de ganancia. Montos en pesos netos.
+// bajo el costo; normal = dejando el mínimo de ganancia (en la suma y en cada
+// línea). Montos en pesos netos.
 function margenGlobal(lista){
   var eq=0,mat=0,costos=0,sN=0,hayEq=false,hayMat=false;
   (lista||[]).forEach(function(it){
@@ -3371,7 +3372,8 @@ function margenGlobal(lista){
   if(!hayEq&&!hayMat)return null;
   var suma=eq+mat,porLinea=sN*maxGlobal(lista,0)/100;
   var tope=Math.max(0,Math.round(Math.min(suma,porLinea)));
-  var normal=Math.max(0,Math.min(tope,Math.round(suma-costos*pisoGanancia()/100)));
+  // Normal: ni la suma ni ninguna línea por separado bajan del mínimo.
+  var normal=Math.max(0,Math.min(tope,Math.round(suma-costos*pisoGanancia()/100),Math.round(sN*maxGlobal(lista,pisoGanancia())/100)));
   // % entero del selector que no se pasa del monto
   var pct=function(m){return sN>0?Math.floor(m/sN*100+0.005):0;};
   return {eq:Math.round(eq),mat:Math.round(mat),suma:Math.round(suma),hayEq:hayEq,hayMat:hayMat,
@@ -8229,11 +8231,12 @@ if("serviceWorker" in navigator){
     }
     if(ca){
       var av='';
-      // Aviso corto (v42): ganancia sumada, cuánto se puede descontar y, si se pasa, la alerta.
+      // Aviso corto: cuánto se puede descontar (neto) y, si se pasa, la alerta.
       var m=margenGlobal(window.carrito);
       if(m){
-        if(verGan)av+='<div class="dsc-s">Ganancia '+que+': <b>'+fmt(m.suma)+'</b></div>';
-        av+='<div class="cy-max">Descuento global: normal hasta <b>'+m.pctNormal+' %</b> · máximo <b>'+m.pctTope+' %</b>'+(verGan?' (−'+fmt(m.tope)+')':'')+'</div>';
+        // El monto que se muestra es el descontable (neto), no la suma de ganancias.
+        if(verGan)av+='<div class="cy-max">Puedes descontar hasta <b>'+fmt(m.tope)+' neto</b></div>';
+        av+='<div class="cy-max">Descuento global: normal hasta <b>'+m.pctNormal+' %</b> · máximo <b>'+m.pctTope+' %</b></div>';
         if(t.dM>m.tope+1)av+='<div class="cy-alerta">⚠ Te pasaste'+(verGan?' por '+fmt(t.dM-m.tope):'')
           +(t.cyberPct>maxGlobal(window.carrito,0)+0.05?': vendes bajo el costo.':' del tope.')+'</div>';
         else if(t.dM>m.normal+1)av+='<div class="cy-alerta">⚠ Caso especial: bajo tu mínimo.</div>';
