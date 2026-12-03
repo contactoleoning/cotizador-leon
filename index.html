@@ -1325,7 +1325,7 @@ function renderEmpresaAdmin(){
     +campo('titular','Nombre titular',e.titular)
     +campo('emailConfirmacion','Email confirmación',e.emailConfirmacion)
     +'</div><div class="gl adm-tipo">Descuentos — no sale en el PDF</div><div class="adm-eq" style="padding:4px 14px 10px">'
-    +'<div style="font-size:13px;color:var(--txt2);margin-top:8px">El descuento por línea de un equipo o de un material con costo anotado se escribe en <b>puntos de ganancia</b>: uno al 25 % con 10 puntos queda al 15 % sobre el costo. El <b>descuento global</b> es un % sobre el neto, igual para todas las líneas. El cotizador solo avisa si un descuento te deja bajo el costo.</div>'
+    +'<div style="font-size:13px;color:var(--txt2);margin-top:8px">El descuento por línea de un equipo o de un material con costo anotado se escribe en <b>puntos de ganancia</b>: uno al 25 % con 10 puntos queda al 15 % sobre el costo. El <b>descuento global</b> también se escribe en puntos de ganancia del equipo; se traduce a un % sobre el precio y ese mismo % se aplica parejo a todas las líneas (sin equipos, es un % directo). El cotizador solo avisa si un descuento te deja bajo el costo.</div>'
     +'</div>';
 }
 
@@ -3329,16 +3329,36 @@ function sincronizarDescuentos(){
   });
 }
 function descGlobalActual(){var s=document.getElementById("cyberdisc");return parseInt(s?s.value:0)||0;}
-// ── Descuento GLOBAL en % sobre el neto (v41, 2026-12-02) ──
-// A diferencia del descuento por línea, el global es un % del precio ya
-// descontado, igual para todas las líneas: el cliente ve el mismo número en
-// todo. Cuánto se puede rebajar sin tocar la ganancia lo avisa maxGlobal().
+// ── Descuento GLOBAL en puntos de ganancia del equipo (v45, 2026-12-03) ──
+// Lo que se escribe se resta de la ganancia del equipo (25 con 20 deja 5); eso
+// se traduce a un % sobre el precio (16 % en el ejemplo) y ESE mismo % se aplica
+// parejo a todas las líneas, así el cliente ve el mismo número en todo. Sin
+// equipos con costo, el número es directamente el % sobre el neto.
 // Todo monto del global sale de aquí: pantalla, PDF, WhatsApp, borrador,
-// registro e Indicador.
-function montoGlobalLinea(it,cy,disc){
+// registro e Indicador. Para mostrar el % al cliente: t.pctGlobal.
+function equiposConCosto(lista){
+  return (lista||[]).some(function(l){return l.esEquipo&&costoLinea(l)>0;});
+}
+function unidadGlobal(){return equiposConCosto(window.carrito)?" pts":" %";}
+// % sobre el precio que equivale a cy en esta lista. it/disc permiten simular
+// otro descuento de línea en una de ellas.
+function pctDelGlobal(cy,lista,it,disc){
+  if(!(cy>0))return 0;
+  var costos=0,netos=0;
+  (lista||[]).forEach(function(l){
+    var costo=l.esEquipo?costoLinea(l):0;if(!(costo>0))return;
+    var c=l.cant||1,d=(l===it&&disc!=null)?disc:(l.disc||0);
+    costos+=costo*c;netos+=l.neto*c*(1-d/100);
+  });
+  if(!(netos>0))return Math.min(100,cy);
+  // a un decimal, sin pasarse (0.05: 15,99999 es 16)
+  return Math.min(100,Math.floor(cy*costos/netos*10+0.05)/10);
+}
+function montoGlobalLinea(it,cy,disc,lista){
   if(!(cy>0)||!it)return 0;
   var c=it.cant||1,d=(disc==null?(it.disc||0):disc),base=it.neto*c*(1-d/100);
-  return Math.max(0,Math.min(base,base*cy/100));
+  var pct=pctDelGlobal(cy,lista||window.carrito,it,d);
+  return Math.max(0,Math.min(base,base*pct/100));
 }
 // Mayor % global que deja TODAS las líneas con costo (equipos y materiales) con
 // al menos minGan % de ganancia sobre el costo. null si no hay líneas con costo.
@@ -3368,14 +3388,14 @@ function margenGlobal(lista){
   if(!hayEq&&!hayMat)return null;
   var suma=eq+mat,porLinea=sN*maxGlobal(lista,0)/100;
   var tope=Math.max(0,Math.round(Math.min(suma,porLinea)));
-  // % entero del selector que no se pasa del monto
-  var pctTope=sN>0?Math.floor(tope/sN*100+0.005):0;
+  // mayor número del selector que no se pasa del monto
+  var ptsTope=0;while(ptsTope<100&&montoGlobal(lista,ptsTope+1)<=tope+1)ptsTope++;
   return {eq:Math.round(eq),mat:Math.round(mat),suma:Math.round(suma),eqBase:Math.round(eqBase),matBase:Math.round(matBase),hayEq:hayEq,hayMat:hayMat,
-    tope:tope,pctTope:pctTope,limitaLinea:porLinea<suma-1};
+    tope:tope,ptsTope:ptsTope,limitaLinea:porLinea<suma-1};
 }
 function montoGlobal(lista,cy){
   if(!(cy>0))return 0;
-  return Math.round((lista||[]).reduce(function(a,it){return a+montoGlobalLinea(it,cy);},0));
+  return Math.round((lista||[]).reduce(function(a,it){return a+montoGlobalLinea(it,cy,null,lista);},0));
 }
 // % de ganancia sobre el costo que deja una línea con costo, con un descuento
 // de línea (disc, % sobre precio) y el global (cy, en puntos).
@@ -3385,12 +3405,16 @@ function ganLinea(it,disc,cy){
   var precio=(it.neto*c*(1-(disc||0)/100)-montoGlobalLinea(it,cy,disc||0))/c;
   return (precio-costo)/costo*100;
 }
-// Máximo de puntos de línea sin quedar bajo el costo, contando el global (en % del precio).
+// Máximo de puntos de línea sin quedar bajo el costo, contando el global.
+// Búsqueda en décimas: el % del global depende del descuento de la línea.
 function maxPtsLinea(it,cy){
-  var costo=costoLinea(it);if(!costo)return 0;
-  var f=1-(cy||0)/100;if(!(f>0))return 0;
-  var m=it.neto/costo*100-100/f;
-  return Math.max(0,Math.floor(m*10+1e-6)/10); // 1e-6: que 124,99999… no baje a 14,9
+  var costo=costoLinea(it);if(!costo||!(it.neto>0))return 0;
+  var lo=0,hi=1000;
+  while(lo<hi){
+    var med=Math.ceil((lo+hi)/2),g=ganLinea(it,Math.min(100,med/10*costo/it.neto),cy);
+    if(g>=-0.05)lo=med;else hi=med-1;
+  }
+  return lo/10;
 }
 function changeItemDisc(i,val){
   var it=carrito[i];if(!it)return;
@@ -3403,7 +3427,7 @@ function changeItemDisc(i,val){
   if(n>0&&gan<-0.05){
     var m=maxPtsLinea(it,cy);
     var ok=confirm("Con "+fmtPct(n)+" puntos menos, «"+it.desc+"» queda "+fmtPct(-gan)+" % bajo el costo"
-      +(cy>0?" (contando el descuento global de "+cy+" %)":"")
+      +(cy>0?" (contando el descuento global de "+cy+unidadGlobal()+")":"")
       +".\n\nAceptar: dejarlo así igual.\nCancelar: usar el máximo sin perder plata ("+fmtPct(m)+" puntos).");
     if(!ok)n=m;
   }
@@ -3420,7 +3444,7 @@ function cambiarDescuentoGlobal(sel){
     var m=margenGlobal(carrito);
     if(m){
       var d=montoGlobal(carrito,cy);
-      if(d>m.tope+1&&!confirm("Con "+cy+" % descuentas "+fmt(d)+" y tu máximo es "+fmt(m.tope)+": te pasas por "+fmt(d-m.tope)+".\n\n¿Aplicarlo igual?")){sel.value=String(prev);return;}
+      if(d>m.tope+1&&!confirm("Con "+cy+unidadGlobal()+" descuentas "+fmt(d)+" y tu máximo es "+fmt(m.tope)+": te pasas por "+fmt(d-m.tope)+".\n\n¿Aplicarlo igual?")){sel.value=String(prev);return;}
     }
   }
   sel.dataset.prev=sel.value;
@@ -3476,7 +3500,7 @@ function renderCarrito(){
           +' · −'+fmt(p.neto*cant*disc/100)+' neto</div>'
         :'')
       +(cyberPct>0&&disc>0&&p.neto>0
-        ?'<div class="dsc-s">Con el global de '+cyberPct+' %, el cliente ve −'+fmtPct(100-(p.neto*cant*(1-disc/100)-montoGlobalLinea(p,cyberPct))/(p.neto*cant)*100)+' % en esta línea</div>'
+        ?'<div class="dsc-s">Con el global de '+cyberPct+unidadGlobal()+', el cliente ve −'+fmtPct(100-(p.neto*cant*(1-disc/100)-montoGlobalLinea(p,cyberPct))/(p.neto*cant)*100)+' % en esta línea</div>'
         :'')
       +'</div>'
       +'<div style="display:flex;align-items:center;gap:8px">'
@@ -8199,8 +8223,6 @@ if("serviceWorker" in navigator){
     // ── Aviso interno de descuentos (v36): qué escribiste, qué ve el cliente y
     // cuánta ganancia te cuesta. Solo en pantalla; el PDF no cambia.
     var t=totalesCarrito(),pc=function(n){return fmtPct(n)+' %';};
-    // Cuánta ganancia cuesta el global en las líneas con costo.
-    var notaGlobal=totCosto>0&&eqGlobal>0?'En '+que+' te cuesta '+fmtPct(eqGlobal/totCosto*100)+' pts de ganancia.':'';
     if(t.dL>0.5||t.dM>0){
       var dd='<div class="mg-desc"><div class="mg-desc-t">Aviso de descuentos · solo para ti, no sale en el PDF</div>';
       if(t.dL>0.5){
@@ -8208,8 +8230,7 @@ if("serviceWorker" in navigator){
         if(verGan&&totCosto>0&&eqLista-eqLinea>0.5)dd+='<div class="mg-desc-n">En '+que+' te cuesta '+fmtPct((eqLista-eqLinea)/totCosto*100)+' pts de ganancia.</div>';
       }
       if(t.dM>0){
-        dd+='<div class="mg-desc-f"><span>Descuento global '+t.cyberPct+' % sobre el neto · el cliente ve</span><span>−'+pc(t.pctGlobal)+' · −'+fmt(t.dM)+'</span></div>';
-        if(verGan)dd+='<div class="mg-desc-n">'+notaGlobal+'</div>';
+        dd+='<div class="mg-desc-f"><span>Descuento global '+t.cyberPct+unidadGlobal()+' · el cliente ve</span><span>−'+pc(t.pctGlobal)+' · −'+fmt(t.dM)+'</span></div>';
       }
       dd+='<div class="mg-desc-f mg-desc-tot"><span><b>Descuento total que ve el cliente</b> (contra el valor de lista)</span><span>−'+pc((t.lista-t.nD)/t.lista*100)+' · −'+fmt(t.lista-t.nD)+'</span></div>';
       if(verGan&&totCosto>0)dd+='<div class="mg-desc-f"><span>Tu ganancia en '+que+'</span><span>'+pc((eqLista-totCosto)/totCosto*100)+' → '+pc(totGan/totCosto*100)+' (−'+fmtPct((eqLista-totCosto-totGan)/totCosto*100)+' pts)</span></div>';
@@ -8233,10 +8254,17 @@ if("serviceWorker" in navigator){
           if(m.hayMat)det.push('Materiales '+fmt(m.matBase));
           av+='<div class="dsc-s">Tu ganancia sin descuento</div><div class="cy-max">'+det.join(' + ')+(det.length>1?' = <b>'+fmt(m.eqBase+m.matBase)+'</b>':'')+'</div>';
         }
-        av+='<div class="cy-max">Puedes descontar hasta <b>'+(verGan?fmt(m.tope)+' neto ('+m.pctTope+' %)':m.pctTope+' %')+'</b> sin bajar del costo</div>';
-        if(t.dM>m.tope+1)av+='<div class="cy-alerta">⚠ Te pasaste'+(verGan?' por '+fmt(t.dM-m.tope):'')
-          +(t.cyberPct>maxGlobal(window.carrito,0)+0.05?': vendes bajo el costo.':' del máximo.')+'</div>';
+        var conEq=equiposConCosto(window.carrito),u=unidadGlobal();
+        av+='<div class="cy-max">Puedes poner hasta <b>'+m.ptsTope+u+'</b>'+(conEq?' · el cliente ve −'+fmtPct(pctDelGlobal(m.ptsTope,window.carrito))+' %':'')+'</div>';
+        if(conEq&&t.cyberPct>0){
+          var nE=0,cE=0;
+          window.carrito.forEach(function(x){var k=x.esEquipo?costoLinea(x):0;if(!(k>0))return;var q=x.cant||1;cE+=k*q;nE+=x.neto*q*(1-(x.disc||0)/100)-montoGlobalLinea(x,t.cyberPct);});
+          av+='<div class="cy-max">Con '+t.cyberPct+u+': el cliente ve −'+fmtPct(t.pctGlobal)+' %'+(verGan?' · tu equipo queda en '+fmtPct((nE-cE)/cE*100)+' %':'')+'</div>';
+        }
+        if(t.dM>m.tope+1)av+='<div class="cy-alerta">⚠ Te pasaste'+(verGan?' por '+fmt(t.dM-m.tope):'')+': hay líneas bajo el costo o descuentas más de lo que ganas.</div>';
       }
+      if(cs){var un=equiposConCosto(window.carrito)?' pts':' %';
+        [].forEach.call(cs.options,function(o){if(o.value!=="0")o.textContent=o.value+un+' de descuento';});}
       ca.style.display=av?"":"none";
       ca.innerHTML=av;
     }
