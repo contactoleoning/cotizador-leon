@@ -303,7 +303,7 @@ textarea.adm-tipo-nom{flex:1 1 140px;min-width:0;background:transparent;border:n
 .mg-desc-tot{border-top:1px solid var(--brd2);margin-top:4px;padding-top:6px}
 #cyber-aviso{font-size:14px;font-weight:700;color:var(--cy);margin:-8px 0 14px;padding:8px 12px;border-left:3px solid var(--cy);background:var(--bg3);border-radius:0 var(--rs) var(--rs) 0}
 #cyber-aviso .dsc-s{margin-top:3px}
-#cyber-aviso .cy-max{margin-top:6px;color:var(--txt)}
+#cyber-aviso .cy-max{margin-top:3px;color:var(--txt)}
 #cyber-aviso .cy-alerta{margin-top:6px;color:var(--red)}
 #mg-ver{background:transparent;border:1px solid var(--brd2);color:var(--txt2);border-radius:20px;padding:5px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:"DM Sans",sans-serif}
 /* ── Pedido a proveedores ── */
@@ -8229,28 +8229,14 @@ if("serviceWorker" in navigator){
     }
     if(ca){
       var av='';
-      if(t.dM>0)av+='Global '+t.cyberPct+' % → −'+fmt(t.dM)+' neto. En total el cliente ve −'+pc((t.lista-t.nD)/t.lista*100)+' contra el valor de lista.'
-        +(verGan&&notaGlobal?'<div class="dsc-s">'+notaGlobal+'</div>':'');
-      // Cuánto se puede descontar: la ganancia de equipos + materiales (v41).
+      // Aviso corto (v42): ganancia sumada, cuánto se puede descontar y, si se pasa, la alerta.
       var m=margenGlobal(window.carrito);
       if(m){
-        var det=[];
-        if(m.hayEq)det.push('equipos '+fmt(m.eq));
-        if(m.hayMat)det.push('materiales '+fmt(m.mat));
-        av+='<div class="cy-max">';
-        if(verGan){
-          av+='<div class="dsc-s">Tu ganancia: '+det.join(' + ')+(det.length>1?' = <b>'+fmt(m.suma)+'</b>':'')+'</div>'
-            +'<div>Tienes permitido descontar en el global hasta <b>'+fmt(m.tope)+'</b> (en el selector, hasta '+m.pctTope+' %): solo en casos especiales, quedas al costo.</div>'
-            +'<div class="dsc-s">Normal, dejando tu mínimo de '+fmtPct(pisoGanancia())+' %: hasta '+fmt(m.normal)+' ('+m.pctNormal+' %).</div>';
-          if(m.limitaLinea)av+='<div class="dsc-s">El tope es menor que la suma porque una línea gana menos: con más, esa línea queda bajo el costo.</div>';
-          if(t.dM>0&&t.dM<=m.tope+1)av+='<div class="dsc-s">Con este global usas '+fmt(t.dM)+' y te quedan '+fmt(Math.max(0,m.tope-t.dM))+'.</div>';
-        }else{
-          av+='<div>Global permitido: hasta <b>'+m.pctNormal+' %</b> normal y '+m.pctTope+' % en casos especiales.</div>';
-        }
-        av+='</div>';
-        if(t.dM>m.tope+1)av+='<div class="cy-alerta">⚠ Te pasaste del tope'+(verGan?' por '+fmt(t.dM-m.tope):'')
-          +(t.cyberPct>maxGlobal(window.carrito,0)+0.05?': hay líneas que vendes bajo el costo.':': descuentas más de lo que ganas en '+que+'.')+'</div>';
-        else if(t.dM>m.normal+1)av+='<div class="cy-alerta">⚠ Estás bajo tu mínimo de ganancia: solo para casos especiales.</div>';
+        if(verGan)av+='<div class="dsc-s">Ganancia '+que+': <b>'+fmt(m.suma)+'</b></div>';
+        av+='<div class="cy-max">Descuento global: normal hasta <b>'+m.pctNormal+' %</b> · máximo <b>'+m.pctTope+' %</b>'+(verGan?' (−'+fmt(m.tope)+')':'')+'</div>';
+        if(t.dM>m.tope+1)av+='<div class="cy-alerta">⚠ Te pasaste'+(verGan?' por '+fmt(t.dM-m.tope):'')
+          +(t.cyberPct>maxGlobal(window.carrito,0)+0.05?': vendes bajo el costo.':' del tope.')+'</div>';
+        else if(t.dM>m.normal+1)av+='<div class="cy-alerta">⚠ Caso especial: bajo tu mínimo.</div>';
       }
       ca.style.display=av?"":"none";
       ca.innerHTML=av;
