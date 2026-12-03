@@ -1324,10 +1324,8 @@ function renderEmpresaAdmin(){
     +campo('rutEmpresa','RUT',e.rutEmpresa)
     +campo('titular','Nombre titular',e.titular)
     +campo('emailConfirmacion','Email confirmación',e.emailConfirmacion)
-    +'</div><div class="gl adm-tipo">Ganancia mínima en equipos — no sale en el PDF</div><div class="adm-eq" style="padding:14px 14px 10px">'
-    +'<div style="'+lbl+'">% mínimo de ganancia sobre el costo</div>'
-    +'<input type="number" min="0" max="100" step="any" style="'+sa+';max-width:140px" value="'+esc(fmtPct(pisoGanancia()).replace(",","."))+'" onchange="var v=parseFloat(String(this.value).replace(\',\',\'.\'));setOv(\''+EMPRESA_PDF_ID+'\',\'gananciaMinima\',isFinite(v)&&v>=0?Math.min(100,v):10);if(typeof renderCarrito===\'function\')renderCarrito();">'
-    +'<div style="font-size:13px;color:var(--txt2);margin-top:8px">En el cotizador, el descuento de un equipo o de un material con costo anotado se escribe en <b>puntos de ganancia</b>: uno al 25 % con 10 puntos queda al 15 % sobre el costo. Si un descuento (de línea más el global) deja una de esas líneas bajo este mínimo, el cotizador pide confirmar y ofrece el máximo permitido. El <b>descuento global</b>, en cambio, es un % sobre el neto, igual para todas las líneas, y el cotizador avisa hasta cuánto puedes rebajar.</div>'
+    +'</div><div class="gl adm-tipo">Descuentos — no sale en el PDF</div><div class="adm-eq" style="padding:4px 14px 10px">'
+    +'<div style="font-size:13px;color:var(--txt2);margin-top:8px">El descuento por línea de un equipo o de un material con costo anotado se escribe en <b>puntos de ganancia</b>: uno al 25 % con 10 puntos queda al 15 % sobre el costo. El <b>descuento global</b> es un % sobre el neto, igual para todas las líneas. El cotizador solo avisa si un descuento te deja bajo el costo.</div>'
     +'</div>';
 }
 
@@ -3303,7 +3301,6 @@ function checkRut(input){
 // Desde v40 los materiales con costo anotado en el administrador se descuentan
 // igual que los equipos. Las líneas sin costo (instalación, etc.) siguen con %
 // sobre el precio.
-function pisoGanancia(){var v=parseFloat(String(getEmpresaPDF().gananciaMinima).replace(",","."));return isFinite(v)&&v>=0?v:10;}
 function fmtPct(n){return String(Math.round((n||0)*10)/10).replace(".",",");}
 function esMaterialLinea(it){return !!(it&&it.ref&&it.ref.l==="mat");}
 // Costo neto unitario vigente de una línea (equipo del catálogo o material del
@@ -3357,27 +3354,24 @@ function maxGlobal(lista,minGan){
   return max===null?null:Math.max(0,Math.floor(max*10+0.05)/10);
 }
 // Presupuesto del descuento global: la ganancia de equipos + materiales, sumada.
-// tope = todo (quedar al costo, casos especiales) sin que ninguna línea quede
-// bajo el costo; normal = dejando el mínimo de ganancia (en la suma y en cada
-// línea). Montos en pesos netos.
+// tope = lo máximo (quedar al costo) sin que ninguna línea quede bajo el costo.
+// Montos en pesos netos.
 function margenGlobal(lista){
-  var eq=0,mat=0,costos=0,sN=0,hayEq=false,hayMat=false;
+  var eq=0,mat=0,eqBase=0,matBase=0,sN=0,hayEq=false,hayMat=false;
   (lista||[]).forEach(function(it){
     var c=it.cant||1,neto=it.neto*c*(1-(it.disc||0)/100),costo=costoLinea(it);
     sN+=neto;
     if(!(costo>0))return;
-    costos+=costo*c;
-    if(it.esEquipo){eq+=neto-costo*c;hayEq=true;}else{mat+=neto-costo*c;hayMat=true;}
+    // *Base = ganancia a precio de lista, sin ningún descuento.
+    if(it.esEquipo){eq+=neto-costo*c;eqBase+=(it.neto-costo)*c;hayEq=true;}else{mat+=neto-costo*c;matBase+=(it.neto-costo)*c;hayMat=true;}
   });
   if(!hayEq&&!hayMat)return null;
   var suma=eq+mat,porLinea=sN*maxGlobal(lista,0)/100;
   var tope=Math.max(0,Math.round(Math.min(suma,porLinea)));
-  // Normal: ni la suma ni ninguna línea por separado bajan del mínimo.
-  var normal=Math.max(0,Math.min(tope,Math.round(suma-costos*pisoGanancia()/100),Math.round(sN*maxGlobal(lista,pisoGanancia())/100)));
   // % entero del selector que no se pasa del monto
-  var pct=function(m){return sN>0?Math.floor(m/sN*100+0.005):0;};
-  return {eq:Math.round(eq),mat:Math.round(mat),suma:Math.round(suma),hayEq:hayEq,hayMat:hayMat,
-    tope:tope,normal:normal,pctTope:pct(tope),pctNormal:pct(normal),limitaLinea:porLinea<suma-1};
+  var pctTope=sN>0?Math.floor(tope/sN*100+0.005):0;
+  return {eq:Math.round(eq),mat:Math.round(mat),suma:Math.round(suma),eqBase:Math.round(eqBase),matBase:Math.round(matBase),hayEq:hayEq,hayMat:hayMat,
+    tope:tope,pctTope:pctTope,limitaLinea:porLinea<suma-1};
 }
 function montoGlobal(lista,cy){
   if(!(cy>0))return 0;
@@ -3391,11 +3385,11 @@ function ganLinea(it,disc,cy){
   var precio=(it.neto*c*(1-(disc||0)/100)-montoGlobalLinea(it,cy,disc||0))/c;
   return (precio-costo)/costo*100;
 }
-// Máximo de puntos de línea que respeta el piso, contando el global (en % del precio).
+// Máximo de puntos de línea sin quedar bajo el costo, contando el global (en % del precio).
 function maxPtsLinea(it,cy){
   var costo=costoLinea(it);if(!costo)return 0;
   var f=1-(cy||0)/100;if(!(f>0))return 0;
-  var m=it.neto/costo*100-(100+pisoGanancia())/f;
+  var m=it.neto/costo*100-100/f;
   return Math.max(0,Math.floor(m*10+1e-6)/10); // 1e-6: que 124,99999… no baje a 14,9
 }
 function changeItemDisc(i,val){
@@ -3404,13 +3398,13 @@ function changeItemDisc(i,val){
   var n=parseFloat(String(val).replace(",","."));
   if(!isFinite(n)||n<0)n=0;
   n=Math.min(100,Math.round(n*10)/10);
-  var costo=costoLinea(it),cy=descGlobalActual(),piso=pisoGanancia();
+  var costo=costoLinea(it),cy=descGlobalActual();
   var gan=ganLinea(it,n*costo/it.neto,cy);
-  if(n>0&&gan<piso-0.05){
+  if(n>0&&gan<-0.05){
     var m=maxPtsLinea(it,cy);
-    var ok=confirm("Con "+fmtPct(n)+" puntos menos, «"+it.desc+"» te deja "+fmtPct(gan)+" % de ganancia sobre el costo"
+    var ok=confirm("Con "+fmtPct(n)+" puntos menos, «"+it.desc+"» queda "+fmtPct(-gan)+" % bajo el costo"
       +(cy>0?" (contando el descuento global de "+cy+" %)":"")
-      +", bajo tu mínimo de "+fmtPct(piso)+" %.\n\nAceptar: dejarlo así igual.\nCancelar: usar el máximo que respeta tu mínimo ("+fmtPct(m)+" puntos).");
+      +".\n\nAceptar: dejarlo así igual.\nCancelar: usar el máximo sin perder plata ("+fmtPct(m)+" puntos).");
     if(!ok)n=m;
   }
   it.pts=n;
@@ -3418,17 +3412,15 @@ function changeItemDisc(i,val){
   renderCarrito();
 }
 // El descuento global se aplica sobre el precio y se suma al de cada línea:
-// si pasa de lo normal o del tope (margenGlobal), se pide confirmar.
+// si pasa del tope (margenGlobal), se pide confirmar.
 function cambiarDescuentoGlobal(sel){
   var cy=parseInt(sel.value)||0,prev=parseInt(sel.dataset.prev||"0")||0;
   if(cy>prev){
     sincronizarDescuentos();
     var m=margenGlobal(carrito);
     if(m){
-      var d=montoGlobal(carrito,cy),q=null;
-      if(d>m.tope+1)q="Con "+cy+" % descuentas "+fmt(d)+" y tu tope es "+fmt(m.tope)+": te pasas por "+fmt(d-m.tope)+".";
-      else if(d>m.normal+1)q="Caso especial: con "+cy+" % descuentas "+fmt(d)+". Respetando tu mínimo de "+fmtPct(pisoGanancia())+" % podías hasta "+fmt(m.normal)+" ("+m.pctNormal+" %).";
-      if(q&&!confirm(q+"\n\n¿Aplicarlo igual?")){sel.value=String(prev);return;}
+      var d=montoGlobal(carrito,cy);
+      if(d>m.tope+1&&!confirm("Con "+cy+" % descuentas "+fmt(d)+" y tu máximo es "+fmt(m.tope)+": te pasas por "+fmt(d-m.tope)+".\n\n¿Aplicarlo igual?")){sel.value=String(prev);return;}
     }
   }
   sel.dataset.prev=sel.value;
@@ -8114,7 +8106,7 @@ if("serviceWorker" in navigator){
 // ═══════════════════════════════════════
 (function(){
   var KEY="cot_borrador_v1",MAX_MS=7*24*3600*1000;
-  var GAN_BUENA=20,GAN_JUSTA=10; // % de ganancia sobre el costo
+  var GAN_BUENA=20; // % de ganancia sobre el costo
   var CAMPOS=["cnombre","ccontacto","crut","cdir","ccom","cobra-dir","cobra-com","cemail","ctel-pre","ctel-num","validez","cyberdisc","cvendedor","ind-duracion"];
   var pendiente=false,restaurando=false,timer=null;
   function el(i){return document.getElementById(i);}
@@ -8175,8 +8167,8 @@ if("serviceWorker" in navigator){
 
   // ── Semáforo de ganancia ──
   var verGan=false;try{verGan=localStorage.getItem("cot_ver_ganancia")==="1";}catch(e){}
-  // El límite de «ganancia baja» es el mínimo editable del administrador (v35).
-  function nivel(g){var piso=pisoGanancia();return g>=Math.max(GAN_BUENA,piso)?"ok":(g>=piso-0.05?"med":"bajo");}
+  // En rojo solo lo que queda bajo el costo.
+  function nivel(g){return g>=GAN_BUENA?"ok":(g>=-0.05?"med":"bajo");}
   function semaforo(){
     var lista=el("cartlista"),card=el("cartcard");
     if(!lista||!card||card.style.display==="none")return;
@@ -8194,7 +8186,7 @@ if("serviceWorker" in navigator){
       eqLista+=it.neto*cant;eqLinea+=it.neto*(1-(it.disc||0)/100)*cant;eqGlobal+=montoGlobalLinea(it,cy);
       var n=nivel(gan);if(n==="bajo")bajas++;
       var sub=fila.querySelector("div > div:nth-child(2)");if(!sub)return;
-      var txt=verGan?("Ganancia "+gan.toFixed(1).replace(".",",")+" % · "+fmt(monto)):({ok:"Ganancia buena",med:"Ganancia justa",bajo:"Ganancia baja"})[n];
+      var txt=verGan?("Ganancia "+gan.toFixed(1).replace(".",",")+" % · "+fmt(monto)):({ok:"Ganancia buena",med:"Ganancia justa",bajo:"Bajo el costo"})[n];
       sub.insertAdjacentHTML("beforeend",' · <span class="mg mg-'+n+'">● '+txt+'</span>');
     });
     var box=el("mg-total");
@@ -8234,17 +8226,21 @@ if("serviceWorker" in navigator){
       // Aviso corto: cuánto se puede descontar (neto) y, si se pasa, la alerta.
       var m=margenGlobal(window.carrito);
       if(m){
-        // El monto que se muestra es el descontable (neto), no la suma de ganancias.
-        if(verGan)av+='<div class="cy-max">Puedes descontar hasta <b>'+fmt(m.tope)+' neto</b></div>';
-        av+='<div class="cy-max">Descuento global: normal hasta <b>'+m.pctNormal+' %</b> · máximo <b>'+m.pctTope+' %</b></div>';
+        // Dos datos: cuánto se gana sin descuento y cuánto se puede descontar sin bajar del costo.
+        if(verGan){
+          var det=[];
+          if(m.hayEq)det.push('Equipos '+fmt(m.eqBase));
+          if(m.hayMat)det.push('Materiales '+fmt(m.matBase));
+          av+='<div class="dsc-s">Tu ganancia sin descuento</div><div class="cy-max">'+det.join(' + ')+(det.length>1?' = <b>'+fmt(m.eqBase+m.matBase)+'</b>':'')+'</div>';
+        }
+        av+='<div class="cy-max">Puedes descontar hasta <b>'+(verGan?fmt(m.tope)+' neto ('+m.pctTope+' %)':m.pctTope+' %')+'</b> sin bajar del costo</div>';
         if(t.dM>m.tope+1)av+='<div class="cy-alerta">⚠ Te pasaste'+(verGan?' por '+fmt(t.dM-m.tope):'')
-          +(t.cyberPct>maxGlobal(window.carrito,0)+0.05?': vendes bajo el costo.':' del tope.')+'</div>';
-        else if(t.dM>m.normal+1)av+='<div class="cy-alerta">⚠ Caso especial: bajo tu mínimo.</div>';
+          +(t.cyberPct>maxGlobal(window.carrito,0)+0.05?': vendes bajo el costo.':' del máximo.')+'</div>';
       }
       ca.style.display=av?"":"none";
       ca.innerHTML=av;
     }
-    if(bajas)h+='<div class="mg-aviso">⚠ '+bajas+(bajas===1?' línea deja':' líneas dejan')+' menos de '+fmtPct(pisoGanancia())+' % de ganancia sobre el costo (tu mínimo).</div>';
+    if(bajas)h+='<div class="mg-aviso">⚠ '+bajas+(bajas===1?' línea queda':' líneas quedan')+' bajo el costo.</div>';
     if(totCosto>0){
       h+='<div class="mg-fila"><span>'+(verGan?'Ganancia en '+que+': <b>'+fmt(totGan)+'</b> ('+(totGan/totCosto*100).toFixed(1).replace(".",",")+' % sobre costo)':'Ganancia de '+que+' oculta')+'</span>'
         +'<button type="button" id="mg-ver">'+(verGan?'Ocultar':'Mostrar')+' cifras</button></div>';
