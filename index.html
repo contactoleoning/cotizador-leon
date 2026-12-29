@@ -2482,7 +2482,7 @@ function buscarCotizacion(){
     if(data.link){
       var msg=mensajeCotizacionWA({
         nombre:data.nombre, empresa:false, nro:data.nro, total:parseFloat(data.total)||0, link:data.link,
-        servicios:data.items, vendedor:data.vendedor,
+        servicios:data.items, vendedor:data.vendedor, reenvio:true,
         descPct:(parseFloat(data.subtotal)>0&&parseFloat(data.descuento)>0)?Math.round(parseFloat(data.descuento)*100/parseFloat(data.subtotal)):0
       });
       waBtn="<a href='https://wa.me/?text="+encodeURIComponent(msg)+"' target='_blank' style='display:inline-block;background:#25d366;color:#073b22;font-weight:700;padding:9px 18px;border-radius:6px;text-decoration:none;font-size:14px'>📲 Reenviar por WhatsApp</a>";
@@ -3579,6 +3579,62 @@ function updWA(sN,dM,nD,iva,tot){
 
 function copiarWA(){}
 
+// ── Hoja 2: condiciones de agendamiento (2026-12-29) ──
+// Solo va cuando la cotización VENDE equipos (línea de catálogo o pack). En
+// mantenciones o trabajos sin equipos la cotización sigue siendo de una hoja.
+// Todo el estilo va en línea: al hacer el PDF esta hoja se copia fuera de su
+// documento y pierde los <style>.
+function llevaEquipos(){
+  return carrito.some(function(p){
+    return !!(p&&(p.esEquipo||(p.ref&&PACK_LIST.some(function(k){return k.id===p.ref.id;}))));
+  });
+}
+function hojaCondiciones(nro){
+  var C="color:#1a1a1a;";
+  function tit(t){return "<div style='font-size:13px;font-weight:700;"+C+"margin:15px 0 5px'>"+t+"</div>";}
+  function par(t){return "<div style='font-size:11px;line-height:1.5;"+C+"margin-bottom:4px'>"+t+"</div>";}
+  function lista(a){return a.map(function(t){return "<div style='font-size:11px;line-height:1.5;"+C+"padding-left:10px;margin-bottom:2px'>• "+t+"</div>";}).join("");}
+  function tabla(filas){
+    var th="padding:5px 8px;font-size:10px;font-weight:700;text-align:left;border:1px solid #bbb;background:#f2f2f2;"+C;
+    var td="padding:5px 8px;font-size:10.5px;text-align:left;border:1px solid #bbb;background:#fff;"+C;
+    return "<table style='width:100%;border-collapse:collapse;margin:6px 0 4px'><tr>"
+      +["Medio de pago","Usted paga","Días que se cuentan","Asignamos su fecha"].map(function(t){return "<td style='"+th+"'>"+t+"</td>";}).join("")+"</tr>"
+      +filas.map(function(f){return "<tr>"+f.map(function(t,i){return "<td style='"+td+(i===3?"font-weight:700;":"")+"'>"+t+"</td>";}).join("")+"</tr>";}).join("")
+      +"</table>";
+  }
+  return "<div class='hoja2' style='padding:10px 14px;background:#fff;"+C+"'>"
+    +"<div style='font-size:22px;font-weight:800;color:#e8291c'>CÓMO TRABAJAMOS</div>"
+    +"<div style='font-size:11px;"+C+"margin-top:3px;padding-bottom:8px;border-bottom:1.5px solid #555'>Condiciones de la cotización N° "+esc(nro)+"</div>"
+    +tit("1. Antes de instalar")
+    +lista(["Confirmamos el stock antes de recibir su pago.",
+            "Con su aceptación y su pago, compramos o reservamos sus equipos.",
+            "Le asignamos la fecha de instalación y se la confirmamos por escrito."])
+    +tit("2. Cuándo se asigna su fecha de instalación")
+    +par("Después de recibir su pago necesitamos unos días para comprar, retirar y coordinar sus equipos.")
+    +lista(["<b>Transferencia:</b> una vez cumplidos <b>2 días hábiles</b>.",
+            "<b>Tarjeta (Transbank):</b> el <b>quinto día hábil</b>."])
+    +par("<b>Cómo se cuentan:</b> de lunes a viernes, de 9:30 a 14:30, sin feriados. Si paga hasta las 14:30, ese día cuenta como el primero. Si paga después, se cuenta desde el día hábil siguiente.")
+    +tabla([["Transferencia","Martes, 11:00","Martes y miércoles","Jueves"],
+            ["Transferencia","Martes, 16:00","Miércoles y jueves","Viernes"],
+            ["Transferencia","Viernes, 16:00","Lunes y martes","Miércoles siguiente"],
+            ["Tarjeta","Martes, 11:00","Martes a viernes, y lunes","Lunes siguiente"],
+            ["Tarjeta","Martes, 16:00","Miércoles a viernes, lunes y martes","Martes siguiente"]])
+    +par("<b>Si hay un feriado,</b> no se cuenta, igual que sábados y domingos. Ejemplo con <b>viernes feriado</b>:")
+    +tabla([["Transferencia","Martes, 16:00","Miércoles y jueves","Lunes siguiente"],
+            ["Tarjeta","Martes, 16:00","Miércoles, jueves, lunes, martes y miércoles","Miércoles siguiente"]])
+    +par("<b>Importante:</b> ese día se <b>asigna</b> la fecha; no significa que la instalación sea ese mismo día. Las fechas se dan por orden de pago y según la agenda disponible.")
+    +tit("3. Si el proveedor no puede entregar el equipo, usted elige")
+    +lista(["<b>Un modelo equivalente.</b> Si cuesta menos, le devolvemos la diferencia. Si cuesta más, no se cambia sin su aprobación.",
+            "<b>Esperar el mismo modelo,</b> con una nueva fecha informada por escrito.",
+            "<b>Anular la compra</b> y recibir la devolución de lo pagado."])
+    +tit("4. Cambios de fecha y día de la instalación")
+    +lista(["Si necesita cambiar la fecha asignada, avísenos con al menos 1 día hábil de anticipación. Le daremos la siguiente fecha disponible.",
+            "Ese día necesitamos a un adulto en el lugar, acceso libre a la zona de trabajo y, si es edificio o condominio, la autorización de la administración."])
+    +"<div style='margin-top:16px;padding:10px 12px;border:1.5px solid #555;font-size:11.5px;line-height:1.5;"+C+"'>"
+    +"<b>Aceptación:</b> al responder <b>\"Acepto la cotización N° "+esc(nro)+"\"</b> por WhatsApp o correo, usted confirma que leyó y está de acuerdo con estas condiciones.</div>"
+    +"</div>";
+}
+
 function armarPDF(){
   var nro=document.getElementById("nro").value.trim()||"-";
   var fecha=(function(){
@@ -3598,6 +3654,7 @@ function armarPDF(){
   var vendedorPDF=(document.getElementById("cvendedor")?document.getElementById("cvendedor").value.trim():"")||(typeof LEON_USUARIO!=="undefined"&&LEON_USUARIO&&LEON_USUARIO.nombre?String(LEON_USUARIO.nombre).trim():"");
   var giro=document.getElementById("cgiro")?document.getElementById("cgiro").value.trim():"";
   var validez=vs("validez");
+  var conHoja2=llevaEquipos();
   sincronizarDescuentos();
   var cyberPct=parseInt(document.getElementById("cyberdisc")?document.getElementById("cyberdisc").value:0)||0;
   var sN=carrito.reduce(function(a,b){var d=b.disc||0;return a+(b.neto*(b.cant||1)*(1-d/100));},0);
@@ -3639,6 +3696,7 @@ function armarPDF(){
     +"@page{size:Letter portrait;margin:10mm 12mm}"
     +"@media print{body{padding:0!important}button,.no-print{display:none!important}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}"
     +".wrap{padding:10px 14px}"
+    +".hoja2{page-break-before:always;break-before:page}"
     +"table{width:100%;border-collapse:collapse}"
     +".th{font-weight:700;font-size:10px;text-align:center;padding:5px 8px;border:1px solid #aaa;background:#fff;color:#1a1a1a}"
     +".th-l{text-align:left}";
@@ -3734,6 +3792,7 @@ function armarPDF(){
     +"<div style='font-size:8px;line-height:1.5;color:#1a1a1a;margin-bottom:10px'>"
     +"• Transferencia: 70% inicial y 30% restante al terminar el trabajo.<br>"
     +"• Tarjeta de crédito: un solo pago."
+    +(conHoja2?"<br>• <b>Fecha de instalación y condiciones: ver hoja 2.</b>":"")
     +"</div>"
     +"<div style='font-size:9.5px;margin-top:4px;color:#1a1a1a'>"
     +"<div style='font-weight:700;margin-bottom:4px;text-decoration:underline;color:#1a1a1a'>TRANSFERENCIAS A:</div>"
@@ -3767,13 +3826,13 @@ function armarPDF(){
   h+="<div style='text-align:center;margin-top:10px' class='no-print'>"
     +"<button onclick='window.print()' style='background:#c9a830;color:#1a1a1a;border:none;padding:12px 32px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer'>Imprimir / Guardar PDF</button>"
     +"</div>"
-    +"</div></body></html>";
+    +"</div>"+(conHoja2?hojaCondiciones(nro):"")+"</body></html>";
 
 
   var itemsStr=carrito.map(function(p){var c=p.cant||1;return p.desc+(c>1?" x"+c:"");}).join(" | ");
   return {h:h, nro:nro, fecha:fecha, nombre:nombre, contacto:contacto, rut:rut, tel:tel, dir:dir, obraDir:obra.dir, obraCom:obra.com,
           comuna:comuna, email:email, tipoCli:(document.getElementById("cnombre").dataset.tipo)||"Particular",
-          items:itemsStr, sN:Math.round(sN), dM:Math.round(dM), nD:Math.round(nD),
+          equipos:conHoja2, items:itemsStr, sN:Math.round(sN), dM:Math.round(dM), nD:Math.round(nD),
           iva:Math.round(iva), tot:Math.round(tot)};
 }
 
@@ -4003,11 +4062,18 @@ function generarYSubirPDF(P, onDone, onError){
   function capturar(){
     var el=doc.querySelector(".wrap")||doc.body;
     doc.querySelectorAll(".no-print").forEach(function(n){n.style.display="none";});
-    html2pdf().set({
-      image:{type:"jpeg",quality:0.95},
-      html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",scrollX:0,scrollY:0},
-      jsPDF:{unit:"pt",format:"letter",orientation:"portrait"}
-    }).from(el).toCanvas().get("canvas").then(function(rawCanvas){
+    var elHoja2=doc.querySelector(".hoja2"), canvas2=null;
+    function dibujar(nodo){
+      return html2pdf().set({
+        image:{type:"jpeg",quality:0.95},
+        html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",scrollX:0,scrollY:0},
+        jsPDF:{unit:"pt",format:"letter",orientation:"portrait"}
+      }).from(nodo).toCanvas().get("canvas");
+    }
+    dibujar(el).then(function(rawCanvas){
+      if(!elHoja2)return rawCanvas;
+      return dibujar(elHoja2).then(function(raw2){canvas2=recortar(raw2);return rawCanvas;});
+    }).then(function(rawCanvas){
       var canvas=recortar(rawCanvas);
       // Antes se volvia a dibujar TODO el documento con html2canvas solo para
       // obtener un objeto jsPDF (y despues se borraba lo dibujado). Ahora se arma
@@ -4021,10 +4087,13 @@ function generarYSubirPDF(P, onDone, onError){
         pdf.rect(0,0,pageW,pageH,"F");
         var m=28;
         var availW=pageW-m*2, availH=pageH-m*2;
-        var sc=Math.min(availW/canvas.width, availH/canvas.height);
-        var dW=canvas.width*sc, dH=canvas.height*sc;
-        var px=(pageW-dW)/2, py=m;
-        pdf.addImage(canvas.toDataURL("image/jpeg",0.95),"JPEG",px,py,dW,dH);
+        function ponerHoja(cv){
+          var sc=Math.min(availW/cv.width, availH/cv.height);
+          var dW=cv.width*sc, dH=cv.height*sc;
+          pdf.addImage(cv.toDataURL("image/jpeg",0.95),"JPEG",(pageW-dW)/2,m,dW,dH);
+        }
+        ponerHoja(canvas);
+        if(canvas2){pdf.addPage();ponerHoja(canvas2);}
         var datauri=pdf.output("datauristring");
         var base64=datauri.substring(datauri.indexOf(",")+1);
         showLoader("Subiendo a Drive...");
@@ -4063,7 +4132,8 @@ function generarYSubirPDF(P, onDone, onError){
 // Mensaje con que se manda la cotizacion por WhatsApp: personalizado, de usted,
 // sin emojis (en el WhatsApp de Isaac salian como "?"), con el total y la
 // vigencia a la vista, y cerrando con el paso siguiente (coordinar la visita).
-// o = {nombre, empresa(bool), nro, total, link, validez, servicios, vendedor, descPct}
+// o = {nombre, empresa(bool), nro, total, link, validez, servicios, vendedor, descPct,
+//      equipos(bool: vende equipos y lleva hoja 2), reenvio(bool: cotización guardada)}
 function mensajeCotizacionWA(o){
   // Sin saludo de entrada: la cotizacion se manda en una conversacion que ya
   // está en curso con el cliente, así que el mensaje parte directo.
@@ -4080,7 +4150,12 @@ function mensajeCotizacionWA(o){
     +(o.total?", por un total de "+fmt(o.total)+" con IVA incluido"+(o.descPct>0?" (incluye un descuento del "+o.descPct+"%)":""):"")+"."
     +(o.validez?" Está vigente por "+String(o.validez).toLowerCase()+".":"");
   if(o.link)m+="\n\nPuede verla y descargarla aquí:\n"+o.link;
-  m+="\n\nSi le parece bien, coordinamos la fecha de la visita; con solo responderme el día que prefiera, le confirmo el horario. Quedo atento a sus consultas.";
+  // Con equipos no se invita a elegir día: la fecha se asigna según la hoja 2.
+  // Al reenviar una cotización guardada no se sabe si trae hoja 2 (las antiguas
+  // no la tienen), así que no se nombra la hoja ni se ofrece día.
+  if(o.equipos)m+="\n\nSi está de acuerdo, respóndame \"Acepto la cotización N° "+o.nro+"\" y me indica si pagará con transferencia o tarjeta. Las condiciones y los plazos para agendar están en la hoja 2. Quedo atento a sus consultas.";
+  else if(o.reenvio)m+="\n\nSi está de acuerdo, respóndame \"Acepto la cotización N° "+o.nro+"\" y le indico los pasos a seguir. Quedo atento a sus consultas.";
+  else m+="\n\nSi le parece bien, coordinamos la fecha de la visita; con solo responderme el día que prefiera, le confirmo el horario. Quedo atento a sus consultas.";
   return m;
 }
 
@@ -4118,7 +4193,7 @@ function enviarWhatsApp(){
     }
     var msg=mensajeCotizacionWA({
       nombre:P.nombre, contacto:P.contacto, empresa:(document.getElementById("cnombre").dataset.tipo==="Empresa"),
-      nro:P.nro, total:P.tot, link:link, validez:vs("validez"), servicios:P.items,
+      nro:P.nro, total:P.tot, link:link, validez:vs("validez"), servicios:P.items, equipos:P.equipos,
       vendedor:(document.getElementById("cvendedor")||{value:""}).value,
       descPct:(P.sN>0&&P.dM>0)?Math.round(P.dM*100/P.sN):0
     });
