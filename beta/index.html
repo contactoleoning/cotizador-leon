@@ -75,6 +75,17 @@ select option{background:#161619;color:var(--txt)}
 .bpdf{background:#2d6fc4;color:#fff}.bpdf:hover{background:#2860ad}
 .bdel{background:#3a1a1a;border:2px solid var(--red);color:var(--red);font-size:15px;font-weight:700;padding:6px 12px;width:auto;border-radius:6px;margin-top:0;cursor:pointer}
 .bdel:hover{background:var(--red);color:#fff}
+.bmov-box{display:flex;flex-direction:column;gap:3px;flex-shrink:0}
+.bmov{background:var(--bg3);border:1px solid var(--brd2);color:var(--acc);font-size:12px;line-height:1;width:34px;height:24px;padding:0;margin:0;border-radius:5px;cursor:pointer}
+.bmov:hover:not(:disabled){background:var(--acc);color:#1a1a1a}
+.bmov:disabled{opacity:.25;cursor:default}
+@media(max-width:600px){
+  .ci{flex-wrap:wrap}
+  .ci > div:first-child{flex:1 1 100%}
+  .ci > div:last-child{flex:1 1 100%;justify-content:flex-end}
+  .ci .bmov-box{flex-direction:row;margin-right:auto}
+  .ci .bmov{width:44px;height:34px;font-size:14px}
+}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
 .met{background:var(--bg3);border:2px solid var(--brd);border-radius:var(--rs);padding:14px}
 .ml{font-size:15px;color:var(--txt3);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
@@ -222,6 +233,16 @@ select option{background:#161619;color:var(--txt)}
 .adm-eq-h{display:flex;justify-content:space-between;align-items:center;padding:15px 14px;cursor:pointer;user-select:none;gap:8px}
 .adm-eq.open .adm-eq-h{background:#1b2735;border-bottom:1px solid var(--brd2)}
 .adm-eq.adm-eq-ago{border-left-color:var(--red)}
+textarea.adm-auto{display:block;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.25;box-sizing:border-box}
+textarea.adm-nom{font-size:18px}
+textarea.adm-tipo-nom{flex:1 1 140px;min-width:0;background:transparent;border:none;outline:none;padding:0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit}
+@media(max-width:600px){
+  .gl.adm-tipo{flex-wrap:wrap;font-size:16px;letter-spacing:.06em;padding:11px 12px}
+  textarea.adm-tipo-nom{flex-basis:100%}
+  .adm-eq-h{padding:12px 10px;gap:6px}
+  textarea.adm-nom{flex-basis:100%;font-size:16px}
+  .adm-eq-h .adm-delg{padding:3px 9px}
+}
 .adm-eq .ai.ai-ago{background:#241315;border-left:4px solid var(--red)}
 .adm-ago-chip{background:var(--red);color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;padding:2px 9px;border-radius:20px;white-space:nowrap}
 .btn-ago{background:var(--bg3);color:var(--red);border:2px solid #7a2a2a;padding:7px 14px;border-radius:var(--rs);font-size:13px;font-weight:700;cursor:pointer;font-family:"DM Sans",sans-serif}
@@ -282,6 +303,8 @@ select option{background:#161619;color:var(--txt)}
 .mg-desc-tot{border-top:1px solid var(--brd2);margin-top:4px;padding-top:6px}
 #cyber-aviso{font-size:14px;font-weight:700;color:var(--cy);margin:-8px 0 14px;padding:8px 12px;border-left:3px solid var(--cy);background:var(--bg3);border-radius:0 var(--rs) var(--rs) 0}
 #cyber-aviso .dsc-s{margin-top:3px}
+#cyber-aviso .cy-max{margin-top:3px;color:var(--txt)}
+#cyber-aviso .cy-alerta{margin-top:6px;color:var(--red)}
 #mg-ver{background:transparent;border:1px solid var(--brd2);color:var(--txt2);border-radius:20px;padding:5px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:"DM Sans",sans-serif}
 /* ── Pedido a proveedores ── */
 #pedido-modal{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.7);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 12px}
@@ -440,46 +463,46 @@ try{if(localStorage.getItem("cot_tema")==="claro")document.documentElement.setAt
       <span style="font-size:17px;font-weight:700;color:var(--cy);flex:1">Descuento Global</span>
       <select id="cyberdisc" onfocus="this.dataset.prev=this.value" onchange="cambiarDescuentoGlobal(this)" style="max-width:220px;border-color:var(--cy)">
         <option value="0">Sin descuento</option>
-        <option value="1">1 pts de descuento</option>
-        <option value="2">2 pts de descuento</option>
-        <option value="3">3 pts de descuento</option>
-        <option value="4">4 pts de descuento</option>
-        <option value="5">5 pts de descuento</option>
-        <option value="6">6 pts de descuento</option>
-        <option value="7">7 pts de descuento</option>
-        <option value="8">8 pts de descuento</option>
-        <option value="9">9 pts de descuento</option>
-        <option value="10">10 pts de descuento</option>
-        <option value="11">11 pts de descuento</option>
-        <option value="12">12 pts de descuento</option>
-        <option value="13">13 pts de descuento</option>
-        <option value="14">14 pts de descuento</option>
-        <option value="15">15 pts de descuento</option>
-        <option value="16">16 pts de descuento</option>
-        <option value="17">17 pts de descuento</option>
-        <option value="18">18 pts de descuento</option>
-        <option value="19">19 pts de descuento</option>
-        <option value="20">20 pts de descuento</option>
-        <option value="21">21 pts de descuento</option>
-        <option value="22">22 pts de descuento</option>
-        <option value="23">23 pts de descuento</option>
-        <option value="24">24 pts de descuento</option>
-        <option value="25">25 pts de descuento</option>
-        <option value="26">26 pts de descuento</option>
-        <option value="27">27 pts de descuento</option>
-        <option value="28">28 pts de descuento</option>
-        <option value="29">29 pts de descuento</option>
-        <option value="30">30 pts de descuento</option>
-        <option value="31">31 pts de descuento</option>
-        <option value="32">32 pts de descuento</option>
-        <option value="33">33 pts de descuento</option>
-        <option value="34">34 pts de descuento</option>
-        <option value="35">35 pts de descuento</option>
-        <option value="36">36 pts de descuento</option>
-        <option value="37">37 pts de descuento</option>
-        <option value="38">38 pts de descuento</option>
-        <option value="39">39 pts de descuento</option>
-        <option value="40">40 pts de descuento</option>
+        <option value="1">1 % de descuento</option>
+        <option value="2">2 % de descuento</option>
+        <option value="3">3 % de descuento</option>
+        <option value="4">4 % de descuento</option>
+        <option value="5">5 % de descuento</option>
+        <option value="6">6 % de descuento</option>
+        <option value="7">7 % de descuento</option>
+        <option value="8">8 % de descuento</option>
+        <option value="9">9 % de descuento</option>
+        <option value="10">10 % de descuento</option>
+        <option value="11">11 % de descuento</option>
+        <option value="12">12 % de descuento</option>
+        <option value="13">13 % de descuento</option>
+        <option value="14">14 % de descuento</option>
+        <option value="15">15 % de descuento</option>
+        <option value="16">16 % de descuento</option>
+        <option value="17">17 % de descuento</option>
+        <option value="18">18 % de descuento</option>
+        <option value="19">19 % de descuento</option>
+        <option value="20">20 % de descuento</option>
+        <option value="21">21 % de descuento</option>
+        <option value="22">22 % de descuento</option>
+        <option value="23">23 % de descuento</option>
+        <option value="24">24 % de descuento</option>
+        <option value="25">25 % de descuento</option>
+        <option value="26">26 % de descuento</option>
+        <option value="27">27 % de descuento</option>
+        <option value="28">28 % de descuento</option>
+        <option value="29">29 % de descuento</option>
+        <option value="30">30 % de descuento</option>
+        <option value="31">31 % de descuento</option>
+        <option value="32">32 % de descuento</option>
+        <option value="33">33 % de descuento</option>
+        <option value="34">34 % de descuento</option>
+        <option value="35">35 % de descuento</option>
+        <option value="36">36 % de descuento</option>
+        <option value="37">37 % de descuento</option>
+        <option value="38">38 % de descuento</option>
+        <option value="39">39 % de descuento</option>
+        <option value="40">40 % de descuento</option>
       </select>
     </div>
     <div id="avisoprecios" style="display:none"></div>
@@ -513,8 +536,8 @@ try{if(localStorage.getItem("cot_tema")==="claro")document.documentElement.setAt
     </div>
     <div class="sec-body" style="max-height:0">
     <div class="fr" style="position:relative">
-      <span class="fl">Buscar cliente del Indicador</span>
-      <input type="text" id="cli-buscar" placeholder="Nombre, empresa, RUT, teléfono o comuna" autocomplete="off" oninput="cliBuscar()" onfocus="cliBuscar()" onblur="setTimeout(cliCerrarSug,200)">
+      <span class="fl">Buscar cliente (Indicador o cotizaciones anteriores)</span>
+      <input type="text" id="cli-buscar" placeholder="Nombre, empresa, RUT, teléfono, comuna o N° de cotización" autocomplete="off" oninput="cliBuscar()" onfocus="cliBuscar()" onblur="setTimeout(cliCerrarSug,200)">
       <div id="cli-sug" style="display:none;position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:500;background:var(--bg2);border:2px solid var(--brd2);border-radius:8px;max-height:300px;overflow:auto;box-shadow:0 14px 36px rgba(0,0,0,.7)"></div>
       <div id="cli-msg" style="font-size:12px;color:var(--txt3);margin-top:4px;display:none"></div>
     </div>
@@ -1173,14 +1196,20 @@ function agregarMatNuevo(){
   var nombre=document.getElementById("new-mat-nombre").value.trim();
   var tipo=document.getElementById("new-mat-tipo").value.trim()||"Materiales Estándar";
   var precio=parseFloat(document.getElementById("new-mat-precio").value)||0;
-  if(!nombre||!precio){alert("Completa nombre y precio.");return;}
+  var costo=parsePrecio((document.getElementById("new-mat-costo")||{}).value);
+  if(!nombre||!precio){alert("Completa nombre y precio (o costo y % de ganancia).");return;}
   var id="mat_"+Date.now();
-  MAT_LIST.push({id:id,nombre:nombre,tipo:tipo,precio:precio});
+  var item={id:id,nombre:nombre,tipo:tipo,precio:precio,mod:Date.now()};
+  if(costo>0){item.costo=costo;item.pct=pctSobreCosto(precio,costo);}
+  MAT_LIST.push(item);
   saveMatList();
   renderMatAdmin();
   document.getElementById("new-mat-nombre").value="";
   document.getElementById("new-mat-tipo").value="";
   document.getElementById("new-mat-precio").value="";
+  var c=document.getElementById("new-mat-costo");if(c)c.value="";
+  var pc=document.getElementById("new-mat-pct");if(pc)pc.value=ADM_PCT_DEF;
+  admFormCosto("new-mat","");
 }
 
 function renderMatAdmin(){renderListaAdmin("mat");}
@@ -1295,10 +1324,8 @@ function renderEmpresaAdmin(){
     +campo('rutEmpresa','RUT',e.rutEmpresa)
     +campo('titular','Nombre titular',e.titular)
     +campo('emailConfirmacion','Email confirmación',e.emailConfirmacion)
-    +'</div><div class="gl adm-tipo">Ganancia mínima en equipos — no sale en el PDF</div><div class="adm-eq" style="padding:14px 14px 10px">'
-    +'<div style="'+lbl+'">% mínimo de ganancia sobre el costo</div>'
-    +'<input type="number" min="0" max="100" step="any" style="'+sa+';max-width:140px" value="'+esc(fmtPct(pisoGanancia()).replace(",","."))+'" onchange="var v=parseFloat(String(this.value).replace(\',\',\'.\'));setOv(\''+EMPRESA_PDF_ID+'\',\'gananciaMinima\',isFinite(v)&&v>=0?Math.min(100,v):10);if(typeof renderCarrito===\'function\')renderCarrito();">'
-    +'<div style="font-size:13px;color:var(--txt2);margin-top:8px">En el cotizador, el descuento de un equipo se escribe en <b>puntos de ganancia</b>: un equipo al 25 % con 10 puntos queda al 15 % sobre el costo. Si un descuento (de línea más el global) deja un equipo bajo este mínimo, el cotizador pide confirmar y ofrece el máximo permitido.</div>'
+    +'</div><div class="gl adm-tipo">Descuentos — no sale en el PDF</div><div class="adm-eq" style="padding:4px 14px 10px">'
+    +'<div style="font-size:13px;color:var(--txt2);margin-top:8px">El descuento por línea de un equipo o de un material con costo anotado se escribe en <b>puntos de ganancia</b>: uno al 25 % con 10 puntos queda al 15 % sobre el costo. El <b>descuento global</b> también se escribe en puntos de ganancia del equipo; se traduce a un % sobre el precio y ese mismo % se aplica parejo a todas las líneas (sin equipos, es un % directo). El cotizador solo avisa si un descuento te deja bajo el costo.</div>'
     +'</div>';
 }
 
@@ -1353,6 +1380,7 @@ function toggleAdmSec(sec){
   var open=body.style.display!=="none";
   body.style.display=open?"none":"block";
   arrow.textContent=open?"▶":"▼";
+  if(!open)ajustarAreasAdm(body);
 }
 
 function eliminarInst(id){
@@ -1417,6 +1445,7 @@ function showTab(t){
   if(act&&act.scrollIntoView)act.scrollIntoView({block:"nearest",inline:"nearest"});
   if(t==="info"){cargarExtremosCotizaciones();renderSeguimiento();}
   if(t==="fin"){renderStatsAdmin();}
+  if(t==="adm")ajustarAreasAdm(document.getElementById("view-adm"));
 }
 
 function toggleKit(){}
@@ -1779,6 +1808,21 @@ function agregarTrasNuevo(){
 // escribiendo en los formularios «Agregar nuevo…» (campos con id new-*). Cualquier
 // cambio hecho arriba (un precio, abrir un equipo, otro guardado) redibuja todo el
 // bloque; antes eso vaciaba el formulario y se perdia lo escrito a medias.
+// Los titulos editables del administrador (nombre del item y tipo) son textarea de una
+// linea que crecen hacia abajo: en el celular un <input> corta el nombre y no se ven las
+// capacidades que distinguen un item de otro. Enter confirma, no inserta salto de linea.
+function ajustarAreaAdm(t){
+  if(!t||!t.scrollHeight)return;
+  t.style.height="auto";
+  t.style.height=t.scrollHeight+"px";
+}
+function ajustarAreasAdm(raiz){
+  var a=(raiz||document).querySelectorAll("textarea.adm-auto");
+  for(var i=0;i<a.length;i++)ajustarAreaAdm(a[i]);
+}
+window.addEventListener("resize",function(){ajustarAreasAdm(document);});
+window.addEventListener("load",function(){ajustarAreasAdm(document);});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){ajustarAreasAdm(document);});
 function pintarAdmin(el,html){
   if(!el)return;
   var guardado={},foco=null;
@@ -1790,6 +1834,7 @@ function pintarAdmin(el,html){
     try{foco.a=act.selectionStart;foco.b=act.selectionEnd;}catch(e){}
   }
   el.innerHTML=html;
+  ajustarAreasAdm(el);
   Object.keys(guardado).forEach(function(id){
     var f=document.getElementById(id);
     if(f&&el.contains(f))f.value=guardado[id];
@@ -1817,7 +1862,7 @@ var ADM_LISTA_DEF={
     intro:"Edita, agrega, elimina y reordena las instalaciones. Los cambios se aplican al instante.",
     addTitle:"+ Agregar Nueva Instalación",addBtn:"+ Agregar Instalación",pre:"new-inst",
     nombreLbl:"Nombre",nombrePh:"Ej: Instalación Split Muro 30.000 BTU",tipoLbl:"Tipo / Grupo",tipoPh:"Ej: Split Muro",precioPh:"150000"},
-  mat:{target:"matlista",render:"renderMatAdmin",mover:"moverMat",del:"eliminarMat",add:"agregarMatNuevo",
+  mat:{target:"matlista",conCosto:true,render:"renderMatAdmin",mover:"moverMat",del:"eliminarMat",add:"agregarMatNuevo",
     intro:"Edita, agrega, elimina y reordena los materiales. Los cambios se aplican al instante.",
     addTitle:"+ Agregar Nuevo Material",addBtn:"+ Agregar Material",pre:"new-mat",
     nombreLbl:"Nombre",nombrePh:"Ej: Materiales Premium",tipoLbl:"Tipo / Segmento",tipoPh:"Ej: Materiales Estándar",precioPh:"150000"},
@@ -1840,7 +1885,39 @@ var ADM_LISTA_DEF={
 };
 function admResumenItem(it){
   var p=parseFloat(it.precio)||0;
-  return '— '+fmt(p)+' neto · '+fmt(Math.round(p*(1+IVA)))+' c/IVA'+(p>0?'':' <span class="adm-warn">⚠ sin precio</span>');
+  var c=parseFloat(it.costo)||0,g='';
+  if(c>0&&p>0)g=p<c?' <span class="adm-warn">⚠ bajo el costo (pierdes '+fmt(c-p)+')</span>':' · ganas '+fmt(p-c)+' ('+fmtPct((p-c)/c*100)+' %)';
+  return '— '+fmt(p)+' neto · '+fmt(Math.round(p*(1+IVA)))+' c/IVA'+g+(p>0?'':' <span class="adm-warn">⚠ sin precio</span>');
+}
+// ── Costo y % de ganancia (materiales, v39) ──
+// Igual que en equipos: precio neto = costo + %. La primera vez que se anota el
+// costo de un item que ya tenia precio, el precio NO cambia: se calcula que %
+// se esta ganando hoy. Desde ahi, cambiar el costo o el % mueve el precio, y
+// escribir el precio a mano recalcula el %.
+var ADM_PCT_DEF=25;
+function pctSobreCosto(precio,costo){return (precio/costo-1)*100;}
+function precioConPct(costo,pct){return Math.round(costo*(1+pct/100));}
+function pctCampo(n){return (n===undefined||n===null||isNaN(n))?"":String(Math.round(n*100)/100).replace(".",",");}
+function admSetPrecioCosto(x,campo,val){
+  var vacio=String(val==null?"":val).trim()==="",n=parsePrecio(val);
+  if(campo==="costo"){
+    if(!(n>0)){delete x.costo;delete x.pct;return;}
+    x.costo=n;
+    if(x.pct===undefined)x.pct=x.precio>0?pctSobreCosto(x.precio,n):ADM_PCT_DEF;
+    x.precio=precioConPct(n,x.pct);
+  }else if(campo==="pct"){
+    if(vacio){if(x.costo>0)x.pct=pctSobreCosto(x.precio,x.costo);else delete x.pct;return;}
+    x.pct=n;
+    if(x.costo>0)x.precio=precioConPct(x.costo,n);
+  }else{
+    x.precio=n;
+    if(x.costo>0)x.pct=pctSobreCosto(n,x.costo);
+  }
+}
+function admGananciaHTML(it){
+  var c=parseFloat(it.costo)||0,p=parseFloat(it.precio)||0;
+  if(!(c>0))return '<span style="color:var(--txt3);font-size:13px;font-weight:600">Anota el costo</span>';
+  return '<span style="color:'+(p<c?'#e74c3c':'var(--cy)')+'">'+(p<c?'−':'')+fmt(Math.abs(p-c))+'</span>';
 }
 function toggleItemAdm(ns,id){
   var k=ns+':'+id;
@@ -1854,12 +1931,13 @@ function admSetItem(ns,id,campo,val,el){
   var cfg=ADM_LISTAS[ns];
   var x=cfg.get().find(function(i){return i.id===id;});
   if(!x)return;
-  if(campo==="precio")x.precio=parsePrecio(val);
+  if(campo==="precio"||campo==="costo"||campo==="pct")admSetPrecioCosto(x,campo,val);
   else{
     val=String(val==null?"":val).trim();
     if(!val){cfg.render();return;}
     x[campo]=val;
   }
+  x.mod=Date.now(); // para que este cambio gane al sincronizar con otros equipos
   cfg.save();
   if(campo==="tipo"){cfg.render();return;}
   var card=el&&el.closest?el.closest(".adm-eq"):null;
@@ -1868,13 +1946,17 @@ function admSetItem(ns,id,campo,val,el){
   if(civa)civa.textContent=fmt(Math.round((parseFloat(x.precio)||0)*(1+IVA)));
   var sm=card.querySelector(".adm-eq-sum");
   if(sm)sm.innerHTML=admResumenItem(x);
+  var vals={costo:x.costo>0?x.costo:"",pct:pctCampo(x.pct),precio:parseFloat(x.precio)||0};
+  Object.keys(vals).forEach(function(k){var f=card.querySelector('[data-f="'+k+'"]');if(f)f.value=vals[k];});
+  var gan=card.querySelector(".gan-val");
+  if(gan)gan.innerHTML=admGananciaHTML(x);
 }
 // Renombra el tipo de todo un grupo a la vez (el titulo de la franja).
 function admRenombrarTipo(ns,clave,val){
   var cfg=ADM_LISTAS[ns];
   val=String(val==null?"":val).trim();
   if(!val){cfg.render();return;}
-  cfg.get().forEach(function(it){if((it.tipo||"").trim().toLowerCase()===clave)it.tipo=val;});
+  cfg.get().forEach(function(it){if((it.tipo||"").trim().toLowerCase()===clave){it.tipo=val;it.mod=Date.now();}});
   cfg.save();
   cfg.render();
 }
@@ -1884,7 +1966,7 @@ function renderListaAdmin(ns){
   var si='width:100%;background:var(--bg3);border:2px solid var(--brd2);border-radius:var(--rs);padding:8px 10px;font-size:14px;color:var(--txt);font-family:\'DM Sans\',sans-serif;box-sizing:border-box';
   var sa='width:100%;background:var(--bg3);border:2px solid var(--acc);border-radius:var(--rs);padding:8px 10px;font-size:14px;color:var(--txt);font-family:\'DM Sans\',sans-serif;box-sizing:border-box';
   var btnUp='background:#1a3a5c;border:2px solid var(--blu);color:var(--blu);border-radius:var(--rs);padding:7px 14px;cursor:pointer;font-size:13px;font-weight:700;white-space:nowrap';
-  var tituloInput='background:transparent;border:none;border-bottom:1px dashed var(--brd2);font-family:\'DM Sans\',sans-serif;font-size:18px;padding:2px 2px;outline:none;font-weight:800;color:var(--txt);flex:1 1 240px;min-width:0';
+  var tituloInput='background:transparent;border:none;border-bottom:1px dashed var(--brd2);font-family:\'DM Sans\',sans-serif;padding:2px 2px;outline:none;font-weight:800;color:var(--txt);flex:1 1 240px;min-width:0';
   var agr=agruparPorTipo(cfg.get()),grupos=agr.grupos,orden=agr.orden;
 
   var html='<div style="font-size:14px;color:var(--txt2);margin-bottom:14px;padding:10px 12px;background:var(--bg3);border-radius:var(--rs)">'+d.intro+'</div>';
@@ -1892,7 +1974,7 @@ function renderListaAdmin(ns){
   orden.forEach(function(clave){
     var tipo=agr.display[clave],items=grupos[clave],gkey=ns+':'+clave;
     html+='<div class="gl adm-tipo" style="display:flex;align-items:center;justify-content:space-between;gap:8px">'
-      +'<input type="text" value="'+esc(tipo)+'" data-ns="'+ns+'" data-clave="'+esc(clave)+'" onchange="admRenombrarTipo(this.dataset.ns,this.dataset.clave,this.value)" style="background:transparent;border:none;outline:none;padding:0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;width:'+(Math.ceil(tipo.length*1.45)+3)+'ch;max-width:100%">'
+      +'<textarea rows="1" class="adm-auto adm-tipo-nom" data-ns="'+ns+'" data-clave="'+esc(clave)+'" oninput="ajustarAreaAdm(this)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.blur();}" onchange="admRenombrarTipo(this.dataset.ns,this.dataset.clave,this.value)">'+esc(tipo)+'</textarea>'
       +'<button type="button" class="adm-delg" data-gk="'+esc(gkey)+'" title="Elimina este grupo y todo lo que tiene dentro" onclick="eliminarGrupoAdm(this.dataset.gk)">🗑 Eliminar tipo</button></div>';
 
     items.forEach(function(it,idx){
@@ -1901,7 +1983,7 @@ function renderListaAdmin(ns){
       html+='<div class="adm-eq'+(isOpen?' open':'')+'">'
         +'<div class="adm-eq-h" data-ns="'+ns+'" data-cid="'+esc(it.id)+'" onclick="toggleItemAdm(this.dataset.ns,this.dataset.cid)">'
         +'<div style="min-width:0;flex:1;display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px">'
-        +'<input type="text" value="'+esc(it.nombre)+'" data-ns="'+ns+'" data-cid="'+esc(it.id)+'" onclick="event.stopPropagation()" onchange="admSetItem(this.dataset.ns,this.dataset.cid,\'nombre\',this.value,this)" style="'+tituloInput+'">'
+        +'<textarea rows="1" class="adm-auto adm-nom" data-ns="'+ns+'" data-cid="'+esc(it.id)+'" onclick="event.stopPropagation()" oninput="ajustarAreaAdm(this)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.blur();}" onchange="admSetItem(this.dataset.ns,this.dataset.cid,\'nombre\',this.value,this)" style="'+tituloInput+'">'+esc(it.nombre)+'</textarea>'
         +'<span class="adm-eq-sum" style="font-size:12px;color:var(--txt3)">'+admResumenItem(it)+'</span>'
         +'</div>'
         +'<button type="button" class="adm-delg" data-cid="'+esc(it.id)+'" title="Elimina este ítem" onclick="event.stopPropagation();'+d.del+'(this.dataset.cid)">🗑</button>'
@@ -1910,8 +1992,13 @@ function renderListaAdmin(ns){
       if(isOpen){
         html+='<div class="ai" style="flex-direction:column;gap:10px;padding:14px;border-top:1px solid var(--brd)">'
           +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end;width:100%">'
-          +'<div><div style="'+lbl+'">'+(d.tipoLbl||"Tipo")+'</div><input type="text" style="'+si+'" value="'+esc(it.tipo)+'" data-ns="'+ns+'" data-cid="'+esc(it.id)+'" onchange="admSetItem(this.dataset.ns,this.dataset.cid,\'tipo\',this.value,this)"></div>'
-          +'<div><div style="'+lbl+'">Precio Neto $</div><input type="text" inputmode="numeric" style="'+si+'" value="'+(parseFloat(it.precio)||0)+'" data-ns="'+ns+'" data-cid="'+esc(it.id)+'" onchange="admSetItem(this.dataset.ns,this.dataset.cid,\'precio\',this.value,this)"></div>'
+          +'<div'+(d.conCosto?' style="grid-column:1/-1"':'')+'><div style="'+lbl+'">'+(d.tipoLbl||"Tipo")+'</div><input type="text" style="'+si+'" value="'+esc(it.tipo)+'" data-ns="'+ns+'" data-cid="'+esc(it.id)+'" onchange="admSetItem(this.dataset.ns,this.dataset.cid,\'tipo\',this.value,this)"></div>'
+          +(d.conCosto
+            ?'<div><div style="'+lbl+'">Costo Neto $</div><input type="text" inputmode="numeric" data-f="costo" placeholder="Lo que te cuesta" style="'+sa+';font-weight:700" value="'+(it.costo>0?it.costo:'')+'" data-ns="'+ns+'" data-cid="'+esc(it.id)+'" onchange="admSetItem(this.dataset.ns,this.dataset.cid,\'costo\',this.value,this)"></div>'
+             +'<div><div style="'+lbl+'">% Gan.</div><input type="text" inputmode="decimal" data-f="pct" placeholder="%" style="'+si+';font-weight:700" value="'+pctCampo(it.pct)+'" data-ns="'+ns+'" data-cid="'+esc(it.id)+'" onchange="admSetItem(this.dataset.ns,this.dataset.cid,\'pct\',this.value,this)"></div>'
+             +'<div><div style="'+lbl+'">Ganancia $</div><div class="gan-val" style="font-size:16px;font-weight:700;padding:9px 2px">'+admGananciaHTML(it)+'</div></div>'
+            :'')
+          +'<div><div style="'+lbl+'">Precio Neto $</div><input type="text" inputmode="numeric" data-f="precio" style="'+si+'" value="'+(parseFloat(it.precio)||0)+'" data-ns="'+ns+'" data-cid="'+esc(it.id)+'" onchange="admSetItem(this.dataset.ns,this.dataset.cid,\'precio\',this.value,this)"></div>'
           +'<div><div style="'+lbl+'">Precio c/IVA</div><div class="civa-val" style="font-size:16px;font-weight:700;color:var(--grn);padding:9px 2px">'+fmt(pventa)+'</div></div>'
           +'</div>'
           +'<div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap">'
@@ -1935,11 +2022,33 @@ function renderListaAdmin(ns){
         +'<div><div style="'+lbl+'">'+d.nombreLbl+'</div><input type="text" id="'+d.pre+'-nombre" placeholder="'+d.nombrePh+'" style="'+sa+'"></div>'
         +'<div><div style="'+lbl+'">'+d.tipoLbl+'</div><input type="text" id="'+d.pre+'-tipo" list="'+d.pre+'-tipo-list" placeholder="'+d.tipoPh+'" style="'+sa+'"><datalist id="'+d.pre+'-tipo-list">'+tiposList+'</datalist></div>'
         +'</div>')
-    +'<div><div style="'+lbl+'">Precio Neto $</div><input type="number" id="'+d.pre+'-precio" placeholder="'+d.precioPh+'" style="'+sa+'"></div>'
+    +(d.conCosto
+      ?'<div style="display:grid;grid-template-columns:2fr 1fr;gap:8px">'
+        +'<div><div style="'+lbl+'">Costo Neto $</div><input type="text" inputmode="numeric" id="'+d.pre+'-costo" placeholder="Lo que te cuesta (opcional)" style="'+sa+'" oninput="admFormCosto(\''+d.pre+'\',\'costo\')"></div>'
+        +'<div><div style="'+lbl+'">% Ganancia</div><input type="text" inputmode="decimal" id="'+d.pre+'-pct" value="'+ADM_PCT_DEF+'" style="'+sa+'" oninput="admFormCosto(\''+d.pre+'\',\'pct\')"></div>'
+        +'</div>'
+      :'')
+    +'<div><div style="'+lbl+'">Precio Neto $</div><input type="number" id="'+d.pre+'-precio" placeholder="'+d.precioPh+'" style="'+sa+'"'+(d.conCosto?' oninput="admFormCosto(\''+d.pre+'\',\'precio\')"':'')+'></div>'
+    +(d.conCosto?'<div id="'+d.pre+'-gan" style="font-size:14px;font-weight:700;color:var(--cy);min-height:18px"></div>':'')
     +'<button onclick="'+d.add+'()" style="background:var(--acc);color:#1a1a1a;border:none;padding:13px;border-radius:var(--rs);font-size:15px;font-weight:700;cursor:pointer;width:100%">'+d.addBtn+'</button>'
     +'</div>';
 
   pintarAdmin(document.getElementById(d.target),html);
+  if(d.conCosto)admFormCosto(d.pre,"");
+}
+// Formulario «Agregar nuevo»: costo o % llenan el precio; el precio escrito a
+// mano recalcula el %. Abajo se ve cuanto se gana antes de agregar.
+function admFormCosto(pre,campo){
+  var c=document.getElementById(pre+"-costo"),pc=document.getElementById(pre+"-pct"),
+      pr=document.getElementById(pre+"-precio"),g=document.getElementById(pre+"-gan");
+  if(!c||!pc||!pr)return;
+  var costo=parsePrecio(c.value);
+  if(costo>0){
+    if(campo==="precio"){if(parsePrecio(pr.value)>0)pc.value=pctCampo(pctSobreCosto(parsePrecio(pr.value),costo));}
+    else if(campo&&pc.value.trim()!=="")pr.value=precioConPct(costo,parsePrecio(pc.value));
+  }
+  var precio=parsePrecio(pr.value);
+  if(g)g.textContent=(costo>0&&precio>0)?"Ganancia "+fmt(precio-costo)+" · precio c/IVA "+fmt(wIVA(precio)):"";
 }
 
 function renderPackAdmin(){renderListaAdmin("pack");}
@@ -2209,6 +2318,14 @@ function agregarTraslado(){
 
 
 function removeItem(i){carrito.splice(i,1);renderCarrito();}
+// Sube (dir=-1) o baja (dir=1) una linea del carrito. Solo cambia el orden: ni precios,
+// ni descuentos, ni ref. El PDF, el mensaje y el registro leen el carrito en este orden.
+function moverLinea(i,dir){
+  var j=i+dir;
+  if(i<0||j<0||i>=carrito.length||j>=carrito.length)return;
+  var t=carrito[i];carrito[i]=carrito[j];carrito[j]=t;
+  renderCarrito();
+}
 
 var FIREBASE_DB_URL="https://leon-clientes-default-rtdb.firebaseio.com";
 var FIREBASE_API_KEY="AIzaSyAxAMLU39W9DyCZtUY4L-v_IqPR3KG--3Q";
@@ -2252,14 +2369,64 @@ function ponerTopeXHR(xhr, alFallar, ms){
 
 // fetch con tope real: sin AbortController, un fetch colgado no se resuelve
 // jamas y deja la promesa (y a quien la espera) en el aire.
-function fetchConTope(url, ms){
-  if(typeof AbortController === "undefined") return fetch(url);
+function fetchConTope(url, ms, opciones){
+  if(typeof AbortController === "undefined") return fetch(url, opciones);
   var ctrl = new AbortController();
   var t = setTimeout(function(){ ctrl.abort(); }, ms || TOPE_RED_MS);
-  return fetch(url, {signal: ctrl.signal}).then(function(res){
+  return fetch(url, Object.assign({}, opciones, {signal: ctrl.signal})).then(function(res){
     clearTimeout(t); return res;
   }, function(err){
     clearTimeout(t); throw err;
+  });
+}
+
+// ── Sesion para el Apps Script ──────────────────────────────────────────
+// Cuando el script (o esta misma funcion) rechaza por la sesion, el error trae
+// "codigo". Eso significa que NO se leyo ni se escribio nada, asi que repetir
+// la llamada es seguro.
+function errorGAS(codigo){
+  var e=new Error("Apps Script: "+codigo); e.codigo=codigo; return e;
+}
+function gasToken(renovar){
+  var u=null;
+  try{u=firebase.auth().currentUser;}catch(e){}
+  if(!u||u.isAnonymous)return Promise.reject(errorGAS("SIN_SESION"));
+  return u.getIdToken(!!renovar).catch(function(e){
+    throw errorGAS(e&&e.code==="auth/network-request-failed"?"VERIFICACION_NO_DISPONIBLE":"SESION_INVALIDA");
+  });
+}
+// Rechazos que se pueden arreglar solos con un token nuevo o esperando un poco.
+function gasReintentable(codigo){
+  return codigo==="SESION_INVALIDA"||codigo==="VERIFICACION_NO_DISPONIBLE";
+}
+// Rechazos que no se arreglan insistiendo: falta entrar, o no hay permiso.
+function gasFaltaSesion(codigo){
+  return codigo==="SIN_SESION"||codigo==="SESION_INVALIDA"||codigo==="USUARIO_NO_AUTORIZADO";
+}
+function gasMotivo(codigo){
+  if(codigo==="USUARIO_NO_AUTORIZADO")return "Tu usuario no está autorizado en el servidor de Google. Avísale a Isaac.";
+  if(gasFaltaSesion(codigo))return "Tu sesión se cerró. Vuelve a entrar con tu correo e intenta de nuevo.";
+  return "";
+}
+// Todas las lecturas pasan por aca. Van por POST para que la sesion viaje en el
+// cuerpo y no en la direccion. "No encontrada" llega normal, como {error:...};
+// un rechazo o una pagina de error de Google terminan en el catch.
+function gasLeer(params, ms, esReintento){
+  return gasToken(esReintento).then(function(token){
+    return fetchConTope(GAS_URL, ms, {
+      method:"POST",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(Object.assign({},params,{idToken:token}))
+    });
+  }).then(function(r){
+    if(!r.ok)throw new Error("El servidor de Google respondio "+r.status);
+    return r.json();
+  }).then(function(d){
+    if(d&&d.codigo)throw errorGAS(d.codigo);
+    return d;
+  }).catch(function(e){
+    if(esReintento||!e||!gasReintentable(e.codigo))throw e;
+    return new Promise(function(ok){setTimeout(ok,1500);}).then(function(){return gasLeer(params,ms,true);});
   });
 }
 
@@ -2302,75 +2469,52 @@ function buscarCotizacion(){
   if(!GAS_URL){res.innerHTML="<div style=\'color:#e67e22;font-size:14px\'>Servidor no configurado.</div>";return;}
   res.innerHTML="<div style=\'color:var(--txt2);font-size:14px\'>Buscando...</div>";
 
-  var xhr=new XMLHttpRequest();
-  // Sin tope, si la planilla no responde el cuadro se queda en "Buscando..."
-  // para siempre y parece que la cotizacion no existe.
-  ponerTopeXHR(xhr, function(){
-    res.innerHTML="<div style='color:#e67e22;font-size:14px'>La planilla no respondió a tiempo. Revisa tu conexión e intenta de nuevo.</div>";
-  });
-  xhr.open("GET", GAS_URL+"?nro="+encodeURIComponent(nro)+"&key="+encodeURIComponent(GAS_KEY), true);
-  xhr.onreadystatechange=function(){
-    if(xhr.readyState===4){
-      if(xhr.status>=200&&xhr.status<300){
-        var data;
-        try{data=JSON.parse(xhr.responseText);}catch(e){data=null;}
-        if(!data||data.error){
-          res.innerHTML="<div style=\'color:#e74c3c;font-size:14px\'>No se encontró la cotización N°"+esc(nro)+".</div>";
-          return;
-        }
-        var linkBtn=data.link?
-          "<a href='"+esc(data.link)+"' target='_blank' style='display:inline-block;background:var(--acc);color:#1a1a1a;font-weight:700;padding:9px 18px;border-radius:6px;text-decoration:none;font-size:14px;margin-right:8px'>📄 Ver PDF</a>":"";
-        var waBtn="";
-        if(data.link){
-          var msg=mensajeCotizacionWA({
-            nombre:data.nombre, empresa:false, nro:data.nro, total:parseFloat(data.total)||0, link:data.link,
-            servicios:data.items, vendedor:data.vendedor,
-            descPct:(parseFloat(data.subtotal)>0&&parseFloat(data.descuento)>0)?Math.round(parseFloat(data.descuento)*100/parseFloat(data.subtotal)):0
-          });
-          waBtn="<a href='https://wa.me/?text="+encodeURIComponent(msg)+"' target='_blank' style='display:inline-block;background:#25d366;color:#073b22;font-weight:700;padding:9px 18px;border-radius:6px;text-decoration:none;font-size:14px'>📲 Reenviar por WhatsApp</a>";
-        }
-        res.innerHTML="<div style='background:var(--bg3);border:2px solid var(--brd2);border-radius:var(--rs);padding:14px 16px'>"
-          +"<div style='font-size:16px;font-weight:700;color:var(--txt);margin-bottom:8px'>Cotización N° "+esc(data.nro)+"</div>"
-          +"<div style='font-size:14px;color:var(--txt2);line-height:1.7'>"
-          +"<b>Cliente:</b> "+esc(data.nombre||"—")+"<br>"
-          +"<b>Fecha:</b> "+esc(data.fecha||"—")+"<br>"
-          +"<b>Comuna:</b> "+esc(data.comuna||"—")+"<br>"
-          +"<b>Ítems:</b> "+esc(data.items||"—")+"<br>"
-          +"<b>Total:</b> "+fmt(parseFloat(data.total)||0)+"<br>"
-          +"<b>Estado:</b> "+esc(data.estado||"Pendiente")
-          +(data.vendedor?"<br><b>Vendedor:</b> "+esc(data.vendedor):"")
-          +"</div>"
-          +(data.link?"<div style='margin-top:12px'>"+linkBtn+waBtn+"</div>":"<div style='margin-top:10px;font-size:13px;color:var(--txt3)'>Esta cotización no tiene PDF guardado (se generó solo para imprimir).</div>")
-          +"</div>";
-      }else{
-        res.innerHTML="<div style=\'color:#e74c3c;font-size:14px\'>Error al buscar. Intenta de nuevo.</div>";
-      }
+  // gasLeer trae tope: sin el, si la planilla no responde el cuadro se queda en
+  // "Buscando..." para siempre y parece que la cotizacion no existe.
+  gasLeer({action:"buscar",nro:nro}).then(function(data){
+    if(!data||data.error){
+      res.innerHTML="<div style=\'color:#e74c3c;font-size:14px\'>No se encontró la cotización N°"+esc(nro)+".</div>";
+      return;
     }
-  };
-  xhr.onerror=function(){res.innerHTML="<div style=\'color:#e74c3c;font-size:14px\'>Sin conexión. Intenta de nuevo.</div>";};
-  xhr.send();
+    var linkBtn=data.link?
+      "<a href='"+esc(data.link)+"' target='_blank' style='display:inline-block;background:var(--acc);color:#1a1a1a;font-weight:700;padding:9px 18px;border-radius:6px;text-decoration:none;font-size:14px;margin-right:8px'>📄 Ver PDF</a>":"";
+    var waBtn="";
+    if(data.link){
+      var msg=mensajeCotizacionWA({
+        nombre:data.nombre, empresa:false, nro:data.nro, total:parseFloat(data.total)||0, link:data.link,
+        servicios:data.items, vendedor:data.vendedor,
+        descPct:(parseFloat(data.subtotal)>0&&parseFloat(data.descuento)>0)?Math.round(parseFloat(data.descuento)*100/parseFloat(data.subtotal)):0
+      });
+      waBtn="<a href='https://wa.me/?text="+encodeURIComponent(msg)+"' target='_blank' style='display:inline-block;background:#25d366;color:#073b22;font-weight:700;padding:9px 18px;border-radius:6px;text-decoration:none;font-size:14px'>📲 Reenviar por WhatsApp</a>";
+    }
+    res.innerHTML="<div style='background:var(--bg3);border:2px solid var(--brd2);border-radius:var(--rs);padding:14px 16px'>"
+      +"<div style='font-size:16px;font-weight:700;color:var(--txt);margin-bottom:8px'>Cotización N° "+esc(data.nro)+"</div>"
+      +"<div style='font-size:14px;color:var(--txt2);line-height:1.7'>"
+      +"<b>Cliente:</b> "+esc(data.nombre||"—")+"<br>"
+      +"<b>Fecha:</b> "+esc(data.fecha||"—")+"<br>"
+      +"<b>Comuna:</b> "+esc(data.comuna||"—")+"<br>"
+      +"<b>Ítems:</b> "+esc(data.items||"—")+"<br>"
+      +"<b>Total:</b> "+fmt(parseFloat(data.total)||0)+"<br>"
+      +"<b>Estado:</b> "+esc(data.estado||"Pendiente")
+      +(data.vendedor?"<br><b>Vendedor:</b> "+esc(data.vendedor):"")
+      +"</div>"
+      +(data.link?"<div style='margin-top:12px'>"+linkBtn+waBtn+"</div>":"<div style='margin-top:10px;font-size:13px;color:var(--txt3)'>Esta cotización no tiene PDF guardado (se generó solo para imprimir).</div>")
+      +"</div>";
+  }).catch(function(e){
+    var m=gasMotivo(e&&e.codigo)||(e&&e.name==="AbortError"
+      ?"La planilla no respondió a tiempo. Revisa tu conexión e intenta de nuevo."
+      :"No se pudo buscar. Revisa tu conexión e intenta de nuevo.");
+    res.innerHTML="<div style='color:#e67e22;font-size:14px'>"+m+"</div>";
+  });
 }
 
 function cargarExtremosCotizaciones(){
   var el=document.getElementById("extremos-cot");
   if(!el||!GAS_URL)return;
-  var xhr=new XMLHttpRequest();
-  ponerTopeXHR(xhr, function(){ el.textContent=""; });
-  xhr.open("GET", GAS_URL+"?action=extremos&key="+encodeURIComponent(GAS_KEY), true);
-  xhr.onreadystatechange=function(){
-    if(xhr.readyState===4){
-      if(xhr.status>=200&&xhr.status<300){
-        var data;
-        try{data=JSON.parse(xhr.responseText);}catch(e){data=null;}
-        if(data&&(data.primera||data.ultima)){
-          el.textContent="Primera: N° "+(data.primera||"—")+"  ·  Última: N° "+(data.ultima||"—");
-        }else{
-          el.textContent="";
-        }
-      }
-    }
-  };
-  xhr.send();
+  gasLeer({action:"extremos"}).then(function(data){
+    el.textContent=(data&&(data.primera||data.ultima))
+      ?"Primera: N° "+(data.primera||"—")+"  ·  Última: N° "+(data.ultima||"—"):"";
+  }).catch(function(){el.textContent="";});
 }
 
 // Cada cuanto tocaria la proxima mantencion, segun lo que ya sabemos de la
@@ -2765,8 +2909,7 @@ function traerEnlacesPDF(acciones,progreso,listo){
     while(nros.length&&enVuelo<MAX){
       (function(n){
         enVuelo++;
-        fetchConTope(GAS_URL+"?nro="+encodeURIComponent(n)+"&key="+encodeURIComponent(GAS_KEY))
-          .then(function(res){return res.json();})
+        gasLeer({action:"buscar",nro:n})
           .then(function(d){
             var l=(d&&!d.error&&d.link&&/^https:\/\//.test(String(d.link)))?String(d.link):"";
             if(l)porNro[n].forEach(function(a){a.link=l;});
@@ -2871,8 +3014,7 @@ function agregarCotizacionAlIndicador(nro){
     if(!token){alert("Necesitas sesión iniciada.");return;}
     // 1) El PDF que se mandó: el servidor guarda el enlace de Drive por número.
     var pedirLink=GAS_URL
-      ? fetchConTope(GAS_URL+"?nro="+encodeURIComponent(r.nro)+"&key="+encodeURIComponent(GAS_KEY))
-          .then(function(res){return res.json();})
+      ? gasLeer({action:"buscar",nro:r.nro})
           .then(function(d){return (d&&!d.error&&d.link&&/^https:\/\//.test(String(d.link)))?String(d.link):"";})
           .catch(function(){return "";})
       : Promise.resolve("");
@@ -3181,56 +3323,123 @@ function checkRut(input){
 // guarda «disc», así que totales, PDF, WhatsApp, borrador y registro siguen
 // leyendo «disc» sin cambios. «pts» solo existe en líneas de equipo editadas
 // desde v35; las líneas viejas conservan su «disc» tal cual.
-// Las líneas sin costo (instalación, materiales, etc.) siguen con % sobre el precio.
-function pisoGanancia(){var v=parseFloat(String(getEmpresaPDF().gananciaMinima).replace(",","."));return isFinite(v)&&v>=0?v:10;}
+// Desde v40 los materiales con costo anotado en el administrador se descuentan
+// igual que los equipos. Las líneas sin costo (instalación, etc.) siguen con %
+// sobre el precio.
 function fmtPct(n){return String(Math.round((n||0)*10)/10).replace(".",",");}
-function filaEquipoLinea(it){
-  if(!it||!it.esEquipo||!it.cod)return null;
-  var p=CAT.find(function(x){return x.id===it.cod;});
-  return p&&getCosto(p)>0?p:null;
+function esMaterialLinea(it){return !!(it&&it.ref&&it.ref.l==="mat");}
+// Costo neto unitario vigente de una línea (equipo del catálogo o material del
+// administrador). 0 = no tiene costo anotado.
+function costoLinea(it){
+  if(!it)return 0;
+  if(it.esEquipo){
+    var p=it.cod?CAT.find(function(x){return x.id===it.cod;}):null;
+    return p&&getCosto(p)>0?getCosto(p):0;
+  }
+  if(!esMaterialLinea(it))return 0;
+  var m=MAT_LIST.find(function(x){return x.id===it.ref.id;});
+  var c=m?parseFloat(m.costo):0;
+  return c>0?c:0;
 }
-function descEnPuntos(it){return !!filaEquipoLinea(it)&&it.neto>0;}
+function descEnPuntos(it){return costoLinea(it)>0&&it.neto>0;}
 function ptsLinea(it){
-  var p=filaEquipoLinea(it);if(!p)return 0;
+  var costo=costoLinea(it);if(!costo)return 0;
   if(it.pts!=null)return it.pts;
-  var d=it.disc||0;return d>0?Math.round(d*it.neto/getCosto(p)*10)/10:0;
+  var d=it.disc||0;return d>0?Math.round(d*it.neto/costo*10)/10:0;
 }
 function sincronizarDescuentos(){
   (window.carrito||[]).forEach(function(it){
     if(it.pts==null||!descEnPuntos(it))return;
-    it.disc=Math.min(100,it.pts*getCosto(filaEquipoLinea(it))/it.neto);
+    it.disc=Math.min(100,it.pts*costoLinea(it)/it.neto);
   });
 }
 function descGlobalActual(){var s=document.getElementById("cyberdisc");return parseInt(s?s.value:0)||0;}
-// ── Descuento GLOBAL en puntos (v37, 2026-11-30) ──
-// Misma regla que el de línea: en un equipo con costo, el global resta puntos
-// de ganancia (costo×cy/100), no % del precio. En líneas sin costo (instalación,
-// materiales…) sigue siendo % sobre su precio ya descontado. Todo monto del
-// global sale de aquí: pantalla, PDF, WhatsApp, borrador, registro e Indicador.
-function montoGlobalLinea(it,cy,disc){
+// ── Descuento GLOBAL en puntos de ganancia del equipo (v45, 2026-12-03) ──
+// Lo que se escribe se resta de la ganancia del equipo (25 con 20 deja 5); eso
+// se traduce a un % sobre el precio (16 % en el ejemplo) y ESE mismo % se aplica
+// parejo a todas las líneas, así el cliente ve el mismo número en todo. Sin
+// equipos con costo, el número es directamente el % sobre el neto.
+// Todo monto del global sale de aquí: pantalla, PDF, WhatsApp, borrador,
+// registro e Indicador. Para mostrar el % al cliente: t.pctGlobal.
+function equiposConCosto(lista){
+  return (lista||[]).some(function(l){return l.esEquipo&&costoLinea(l)>0;});
+}
+function unidadGlobal(){return equiposConCosto(window.carrito)?" pts":" %";}
+// % sobre el precio que equivale a cy en esta lista. it/disc permiten simular
+// otro descuento de línea en una de ellas.
+function pctDelGlobal(cy,lista,it,disc){
+  if(!(cy>0))return 0;
+  var costos=0,netos=0;
+  (lista||[]).forEach(function(l){
+    var costo=l.esEquipo?costoLinea(l):0;if(!(costo>0))return;
+    var c=l.cant||1,d=(l===it&&disc!=null)?disc:(l.disc||0);
+    costos+=costo*c;netos+=l.neto*c*(1-d/100);
+  });
+  if(!(netos>0))return Math.min(100,cy);
+  // a un decimal, sin pasarse (0.05: 15,99999 es 16)
+  return Math.min(100,Math.floor(cy*costos/netos*10+0.05)/10);
+}
+function montoGlobalLinea(it,cy,disc,lista){
   if(!(cy>0)||!it)return 0;
   var c=it.cant||1,d=(disc==null?(it.disc||0):disc),base=it.neto*c*(1-d/100);
-  var p=filaEquipoLinea(it);
-  var m=(p&&it.neto>0)?getCosto(p)*c*cy/100:base*cy/100;
-  return Math.max(0,Math.min(base,m));
+  var pct=pctDelGlobal(cy,lista||window.carrito,it,d);
+  return Math.max(0,Math.min(base,base*pct/100));
+}
+// Mayor % global que deja TODAS las líneas con costo (equipos y materiales) con
+// al menos minGan % de ganancia sobre el costo. null si no hay líneas con costo.
+function maxGlobal(lista,minGan){
+  var max=null;
+  (lista||[]).forEach(function(it){
+    var costo=costoLinea(it),neto=it.neto*(1-(it.disc||0)/100);
+    if(!(costo>0)||!(neto>0))return;
+    var g=(1-costo*(1+minGan/100)/neto)*100;
+    if(max===null||g<max)max=g;
+  });
+  // 0.05: el redondeo a pesos del precio no debe convertir un 12 en 11,9
+  return max===null?null:Math.max(0,Math.floor(max*10+0.05)/10);
+}
+// Presupuesto del descuento global: la ganancia de equipos + materiales, sumada.
+// tope = lo máximo (quedar al costo) sin que ninguna línea quede bajo el costo.
+// Montos en pesos netos.
+function margenGlobal(lista){
+  var eq=0,mat=0,eqBase=0,matBase=0,sN=0,hayEq=false,hayMat=false;
+  (lista||[]).forEach(function(it){
+    var c=it.cant||1,neto=it.neto*c*(1-(it.disc||0)/100),costo=costoLinea(it);
+    sN+=neto;
+    if(!(costo>0))return;
+    // *Base = ganancia a precio de lista, sin ningún descuento.
+    if(it.esEquipo){eq+=neto-costo*c;eqBase+=(it.neto-costo)*c;hayEq=true;}else{mat+=neto-costo*c;matBase+=(it.neto-costo)*c;hayMat=true;}
+  });
+  if(!hayEq&&!hayMat)return null;
+  var suma=eq+mat,porLinea=sN*maxGlobal(lista,0)/100;
+  var tope=Math.max(0,Math.round(Math.min(suma,porLinea)));
+  // mayor número del selector que no se pasa del monto
+  var ptsTope=0;while(ptsTope<100&&montoGlobal(lista,ptsTope+1)<=tope+1)ptsTope++;
+  return {eq:Math.round(eq),mat:Math.round(mat),suma:Math.round(suma),eqBase:Math.round(eqBase),matBase:Math.round(matBase),hayEq:hayEq,hayMat:hayMat,
+    tope:tope,ptsTope:ptsTope,limitaLinea:porLinea<suma-1};
 }
 function montoGlobal(lista,cy){
   if(!(cy>0))return 0;
-  return Math.round((lista||[]).reduce(function(a,it){return a+montoGlobalLinea(it,cy);},0));
+  return Math.round((lista||[]).reduce(function(a,it){return a+montoGlobalLinea(it,cy,null,lista);},0));
 }
-// % de ganancia sobre el costo que deja una línea de equipo, con un descuento
+// % de ganancia sobre el costo que deja una línea con costo, con un descuento
 // de línea (disc, % sobre precio) y el global (cy, en puntos).
 function ganLinea(it,disc,cy){
-  var p=filaEquipoLinea(it);if(!p)return null;
-  var c=it.cant||1,costo=getCosto(p);
+  var costo=costoLinea(it);if(!costo)return null;
+  var c=it.cant||1;
   var precio=(it.neto*c*(1-(disc||0)/100)-montoGlobalLinea(it,cy,disc||0))/c;
   return (precio-costo)/costo*100;
 }
-// Máximo de puntos de línea que respeta el piso, contando el global (también en puntos).
+// Máximo de puntos de línea sin quedar bajo el costo, contando el global.
+// Búsqueda en décimas: el % del global depende del descuento de la línea.
 function maxPtsLinea(it,cy){
-  var p=filaEquipoLinea(it);if(!p)return 0;
-  var m=it.neto/getCosto(p)*100-100-pisoGanancia()-(cy||0);
-  return Math.max(0,Math.floor(m*10+1e-6)/10); // 1e-6: que 124,99999… no baje a 14,9
+  var costo=costoLinea(it);if(!costo||!(it.neto>0))return 0;
+  var lo=0,hi=1000;
+  while(lo<hi){
+    var med=Math.ceil((lo+hi)/2),g=ganLinea(it,Math.min(100,med/10*costo/it.neto),cy);
+    if(g>=-0.05)lo=med;else hi=med-1;
+  }
+  return lo/10;
 }
 function changeItemDisc(i,val){
   var it=carrito[i];if(!it)return;
@@ -3238,13 +3447,13 @@ function changeItemDisc(i,val){
   var n=parseFloat(String(val).replace(",","."));
   if(!isFinite(n)||n<0)n=0;
   n=Math.min(100,Math.round(n*10)/10);
-  var costo=getCosto(filaEquipoLinea(it)),cy=descGlobalActual(),piso=pisoGanancia();
+  var costo=costoLinea(it),cy=descGlobalActual();
   var gan=ganLinea(it,n*costo/it.neto,cy);
-  if(n>0&&gan<piso-0.05){
+  if(n>0&&gan<-0.05){
     var m=maxPtsLinea(it,cy);
-    var ok=confirm("Con "+fmtPct(n)+" puntos menos, «"+it.desc+"» te deja "+fmtPct(gan)+" % de ganancia sobre el costo"
-      +(cy>0?" (contando el descuento global de "+cy+" pts)":"")
-      +", bajo tu mínimo de "+fmtPct(piso)+" %.\n\nAceptar: dejarlo así igual.\nCancelar: usar el máximo que respeta tu mínimo ("+fmtPct(m)+" puntos).");
+    var ok=confirm("Con "+fmtPct(n)+" puntos menos, «"+it.desc+"» queda "+fmtPct(-gan)+" % bajo el costo"
+      +(cy>0?" (contando el descuento global de "+cy+unidadGlobal()+")":"")
+      +".\n\nAceptar: dejarlo así igual.\nCancelar: usar el máximo sin perder plata ("+fmtPct(m)+" puntos).");
     if(!ok)n=m;
   }
   it.pts=n;
@@ -3252,16 +3461,15 @@ function changeItemDisc(i,val){
   renderCarrito();
 }
 // El descuento global se aplica sobre el precio y se suma al de cada línea:
-// si deja algún equipo bajo el piso, se pide confirmar antes de aplicarlo.
+// si pasa del tope (margenGlobal), se pide confirmar.
 function cambiarDescuentoGlobal(sel){
   var cy=parseInt(sel.value)||0,prev=parseInt(sel.dataset.prev||"0")||0;
   if(cy>prev){
-    var piso=pisoGanancia(),bajas=0;
     sincronizarDescuentos();
-    carrito.forEach(function(it){var g=ganLinea(it,it.disc,cy);if(g!=null&&g<piso-0.05)bajas++;});
-    if(bajas&&!confirm("Con el descuento global de "+cy+" pts, "+bajas+(bajas===1?" equipo queda":" equipos quedan")
-      +" bajo tu mínimo de "+fmtPct(piso)+" % de ganancia sobre el costo.\n\n¿Aplicarlo igual?")){
-      sel.value=String(prev);return;
+    var m=margenGlobal(carrito);
+    if(m){
+      var d=montoGlobal(carrito,cy);
+      if(d>m.tope+1&&!confirm("Con "+cy+unidadGlobal()+" descuentas "+fmt(d)+" y tu máximo es "+fmt(m.tope)+": te pasas por "+fmt(d-m.tope)+".\n\n¿Aplicarlo igual?")){sel.value=String(prev);return;}
     }
   }
   sel.dataset.prev=sel.value;
@@ -3316,11 +3524,15 @@ function renderCarrito(){
             :'Descuento −'+fmtPct(disc)+' %')
           +' · −'+fmt(p.neto*cant*disc/100)+' neto</div>'
         :'')
-      +(cyberPct>0&&p.neto>0
-        ?'<div class="dsc-s">Con el global de '+cyberPct+' pts, el cliente ve −'+fmtPct(100-(p.neto*cant*(1-disc/100)-montoGlobalLinea(p,cyberPct))/(p.neto*cant)*100)+' % en esta línea</div>'
+      +(cyberPct>0&&disc>0&&p.neto>0
+        ?'<div class="dsc-s">Con el global de '+cyberPct+unidadGlobal()+', el cliente ve −'+fmtPct(100-(p.neto*cant*(1-disc/100)-montoGlobalLinea(p,cyberPct))/(p.neto*cant)*100)+' % en esta línea</div>'
         :'')
       +'</div>'
       +'<div style="display:flex;align-items:center;gap:8px">'
+      +(carrito.length>1
+        ?'<span class="bmov-box"><button type="button" class="bmov" data-mov="'+i+'" data-dir="-1" title="Subir esta línea"'+(i===0?' disabled':'')+'>▲</button>'
+        +'<button type="button" class="bmov" data-mov="'+i+'" data-dir="1" title="Bajar esta línea"'+(i===carrito.length-1?' disabled':'')+'>▼</button></span>'
+        :'')
       +'<div style="display:flex;align-items:center;gap:4px">'
       +(enPts
         ?'<input type="number" min="0" max="100" step="any" value="'+ptsLinea(p)+'" style="width:56px;font-size:13px;padding:3px 5px;border:1px solid var(--brd);border-radius:4px;background:var(--inp);color:var(--txt);text-align:center" onchange="changeItemDisc('+i+',this.value)" title="Puntos que se restan de tu % de ganancia (25 % con 10 puntos = 15 % sobre el costo)">'
@@ -3560,7 +3772,8 @@ function armarPDF(){
 
   var itemsStr=carrito.map(function(p){var c=p.cant||1;return p.desc+(c>1?" x"+c:"");}).join(" | ");
   return {h:h, nro:nro, fecha:fecha, nombre:nombre, contacto:contacto, rut:rut, tel:tel, dir:dir, obraDir:obra.dir, obraCom:obra.com,
-          comuna:comuna, items:itemsStr, sN:Math.round(sN), dM:Math.round(dM), nD:Math.round(nD),
+          comuna:comuna, email:email, tipoCli:(document.getElementById("cnombre").dataset.tipo)||"Particular",
+          items:itemsStr, sN:Math.round(sN), dM:Math.round(dM), nD:Math.round(nD),
           iva:Math.round(iva), tot:Math.round(tot)};
 }
 
@@ -3744,6 +3957,8 @@ function enviarCatalogoWhatsApp(){
 // Compartida por enviarWhatsApp() y genPDF(), para que cualquier cotización
 // generada quede con su PDF guardado y reabrible desde "Reabrir Cotización".
 function generarYSubirPDF(P, onDone, onError){
+  var tIni=Date.now();
+  window.faseEnvioPDF="Generando el PDF";
   // Renderizamos el documento en un iframe DENTRO de la pantalla (no fuera con
   // left:-9999px, porque algunas versiones de Chrome/Safari capturan mal los
   // elementos fuera de pantalla y agregan espacio en blanco que recorta el
@@ -3794,7 +4009,11 @@ function generarYSubirPDF(P, onDone, onError){
       jsPDF:{unit:"pt",format:"letter",orientation:"portrait"}
     }).from(el).toCanvas().get("canvas").then(function(rawCanvas){
       var canvas=recortar(rawCanvas);
-      return html2pdf().set({jsPDF:{unit:"pt",format:"letter",orientation:"portrait"}}).from(el).toPdf().get("pdf").then(function(pdf){
+      // Antes se volvia a dibujar TODO el documento con html2canvas solo para
+      // obtener un objeto jsPDF (y despues se borraba lo dibujado). Ahora se arma
+      // desde el canvas que ya existe; si esa via fallara, queda la antigua.
+      function nuevoPdf(src,tipo){return html2pdf().set({jsPDF:{unit:"pt",format:"letter",orientation:"portrait"}}).from(src,tipo).toPdf().get("pdf");}
+      return nuevoPdf(canvas,"canvas").catch(function(){return nuevoPdf(el);}).then(function(pdf){
         var pageW=pdf.internal.pageSize.getWidth(), pageH=pdf.internal.pageSize.getHeight();
         while(pdf.internal.getNumberOfPages()>1){ pdf.deletePage(pdf.internal.getNumberOfPages()); }
         pdf.setPage(1);
@@ -3809,17 +4028,26 @@ function generarYSubirPDF(P, onDone, onError){
         var datauri=pdf.output("datauristring");
         var base64=datauri.substring(datauri.indexOf(",")+1);
         showLoader("Subiendo a Drive...");
+        window.faseEnvioPDF="Subiendo el PDF a Drive";
+        var tSub=Date.now();
         var payload=pdfRecord(P);
         payload.pdf=base64;
         payload.accion="pdf";
         postToGAS(payload, function(link){
+          // Tiempos de esta vez (ms): se guardan los ultimos 20 en el equipo para
+          // saber que parte tarda (dibujar el PDF o la respuesta de Google).
+          try{
+            var tm=JSON.parse(localStorage.getItem("cot_tiempos_pdf")||"[]");
+            tm.push({f:new Date().toISOString(),pdf_ms:tSub-tIni,subida_ms:Date.now()-tSub,kb:Math.round(base64.length/1024)});
+            localStorage.setItem("cot_tiempos_pdf",JSON.stringify(tm.slice(-20)));
+          }catch(e){}
           link=(link||"").trim();
           registrarCotizacion(P);
           iframe.remove();
           if(onDone)onDone(link);
-        }, function(){
+        }, function(codigo){
           iframe.remove();
-          if(onError)onError();
+          if(onError)onError(codigo);
         });
       });
     }).catch(function(err){
@@ -3865,9 +4093,18 @@ function enviarWhatsApp(){
   // Más tarde le asignamos la URL real de WhatsApp.
   var waWin=window.open("","_blank");
   if(waWin&&waWin.document){
-    waWin.document.write("<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Preparando…</title></head><body style='font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#0b0b0d;color:#fff'><div>Generando cotización y subiendo a Drive…</div></body></html>");
+    waWin.document.write("<!DOCTYPE html><html><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Preparando…</title></head><body style='font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#0b0b0d;color:#fff;text-align:center'><div style='padding:0 20px'><div id='w' style='font-size:18px'>Generando el PDF… 0 s</div><div style='margin-top:12px;font-size:14px;color:#9aa'>WhatsApp se abre solo apenas Google confirma el archivo. No cierres esta pestaña.</div></div></body></html>");
     waWin.document.close();
   }
+  // Avance en vivo en la pestaña de espera: fase y segundos transcurridos.
+  var tEspera=Date.now();
+  var ivEspera=setInterval(function(){
+    try{
+      if(!waWin||waWin.closed){clearInterval(ivEspera);return;}
+      var w=waWin.document.getElementById("w");
+      if(w)w.textContent=(window.faseEnvioPDF||"Preparando")+"… "+Math.round((Date.now()-tEspera)/1000)+" s";
+    }catch(e){clearInterval(ivEspera);}
+  },500);
 
   asegurarNroLibre();
   var P=armarPDF();
@@ -3886,13 +4123,15 @@ function enviarWhatsApp(){
       descPct:(P.sN>0&&P.dM>0)?Math.round(P.dM*100/P.sN):0
     });
     var wa=digits?("https://wa.me/"+digits+"?text="+encodeURIComponent(msg)):("https://wa.me/?text="+encodeURIComponent(msg));
+    clearInterval(ivEspera);
     hideLoader();
     if(waWin&&!waWin.closed){ waWin.location.href=wa; }
     else{ window.open(wa,"_blank"); }
-  }, function(){
+  }, function(codigo){
+    clearInterval(ivEspera);
     hideLoader();
     if(waWin&&!waWin.closed)waWin.close();
-    alert("No se pudo subir el PDF a Drive. Revisa tu conexión e intenta de nuevo.");
+    alert("No se pudo subir el PDF a Drive. "+(gasMotivo(codigo)||"Revisa tu conexión e intenta de nuevo."));
   });
 }
 
@@ -3938,7 +4177,7 @@ function refrescarPreciosCarrito(){
     it.neto=f.neto;
     it.total=wIVA(f.neto);
   });
-  if(!cambios.length&&!hubo)return;
+  // Se redibuja siempre: anotar un costo no mueve el precio, pero cambia la línea a puntos.
   renderCarrito();
   if(!cambios.length)return;
   avisosPrecios=avisosPrecios.concat(cambios);
@@ -3980,12 +4219,10 @@ function mostrarToastPrecios(cambios){
 // EVENT LISTENERS - no inline onclick
 // === CONTADOR COMPARTIDO EN LA NUBE (via Apps Script, que a su vez habla con JSONBin.io) ===
 var GAS_URL="https://script.google.com/macros/s/AKfycbz9SbmsjWXY1Bh6375DfslTdPdOx9e2_q9X4PvvBu_9kxlOkNtGM0OtM7r7-xvH2ik-NA/exec";
-// Clave compartida que exige el script de Apps Script (doGet/doPost) --
-// sin esto, cualquiera con la URL podia leer o insertar cotizaciones sin
-// ninguna autenticacion. La clave de JSONBin.io en si ya NO vive aca --
-// quedo solo del lado del servidor (Propiedades del script en Apps
-// Script), porque antes estaba expuesta en este mismo archivo publico.
-var GAS_KEY="931ae6fd8b05dcadb18b09244161efa5b2723997bca3097d";
+// El script exige la sesion de quien entro con su correo (ver gasToken): la
+// valida con Firebase y revisa que la persona este autorizada. Antes se
+// mandaba una clave fija que estaba a la vista en este mismo archivo. La clave
+// de JSONBin.io vive solo del lado del servidor (Propiedades del script).
 
 // Variante de la cotizacion actual (A, B, C...). Vive aparte del correlativo:
 // el N° base no avanza al crear una variante, solo cambia la letra.
@@ -4044,12 +4281,41 @@ function setSyncStatus(ok){
   lbl.textContent=ok?"sincronizado":"sin conexión";
 }
 
-function loadNro(){loadCloudData();}
-function loadCloudData(intento){
-  intento = intento || 0;
+// La nube se lee recien cuando hay sesion, porque el script la exige. Hay dos
+// cosas que esperar -- que la app termine de armarse (loadNro) y que Firebase
+// confirme quien entro (nubeAlEntrar)-- y pueden llegar en cualquier orden.
+var _appLista=false, _nubeConSesion=false, _nubeCargada=false, _nubePendiente=false;
+function nroLocal(){
   var local=parseInt(localStorage.getItem("cot_nro")||"1")||1;
   if(corregirNro180(local))local=173;
   setNroUI(local);
+  return local;
+}
+function loadNro(){
+  _appLista=true;
+  if(_nubeConSesion||!GAS_URL){nubeSincronizar();return;}
+  nroLocal();
+  setSyncSinSesion();
+}
+function nubeAlEntrar(){
+  _nubeConSesion=true;
+  if(_appLista)nubeSincronizar();
+}
+function nubeAlSalir(){_nubeConSesion=false;}
+// Si un guardado quedo afuera porque la sesion se cerro, va primero: leer antes
+// la nube pisaria ese cambio con el valor viejo.
+function nubeSincronizar(){
+  if(_nubePendiente)saveCloudData();
+  else if(!_nubeCargada)loadCloudData();
+}
+function setSyncSinSesion(){
+  var dot=document.getElementById("sync-dot"),lbl=document.getElementById("sync-lbl");
+  if(dot)dot.style.background="#e67e22";
+  if(lbl)lbl.textContent="esperando sesión";
+}
+function loadCloudData(intento){
+  intento = intento || 0;
+  var local=nroLocal();
   if(!GAS_URL){
     document.getElementById("sync-dot").style.background="#e67e22";
     document.getElementById("sync-lbl").textContent="sin configurar";
@@ -4061,17 +4327,11 @@ function loadCloudData(intento){
   // terminar bien, y quedaba "sin conexión" con la red perfecta. Ademas corre
   // UNA sola vez al cargar y no se reintentaba nunca: un tropiezo puntual
   // dejaba el punto rojo hasta recargar la pagina a mano.
-  fetchConTope(GAS_URL+"?action=loadCloud&key="+encodeURIComponent(GAS_KEY), 60000)
-  .then(function(r){
-    // Google devuelve intermitentemente una pagina HTML de error 404 en vez de
-    // la respuesta del Apps Script -- medido el 2026-08-19: 1 de cada 5
-    // llamadas. Sin este control, ese HTML llegaba igual a r.json(), que
-    // reventaba al parsear y caia en el .catch por accidente. Mejor decirlo
-    // claro: es un fallo de ruteo de Google, no un problema de datos, y se
-    // resuelve reintentando.
-    if(!r.ok) throw new Error("El servidor de Google respondio "+r.status);
-    return r.json();
-  })
+  //
+  // Google devuelve intermitentemente una pagina HTML de error 404 en vez de la
+  // respuesta del Apps Script -- medido el 2026-08-19: 1 de cada 5 llamadas.
+  // gasLeer lo convierte en error, y se resuelve reintentando.
+  gasLeer({action:"loadCloud"}, 60000)
   .then(function(data){
     var rec=data.record;
     var varLocalReg=ov[COT_VAR_ID];
@@ -4173,14 +4433,17 @@ function loadCloudData(intento){
     //
     // El Apps Script sigue guardando el historial de PDFs y los catalogos:
     // eso no se toco.
+    _nubeCargada=true;
     setSyncStatus(true);
     filtrar();
     // Precios, listas y nombres ya estan al dia: se sincroniza lo que haya en
     // el carrito (equipos y todas las demas lineas) con lo que trajo la nube.
     refrescarPreciosCarrito();
   })
-  .catch(function(){
+  .catch(function(e){
     setNroUI(local);
+    // Sin sesion no sirve insistir: se carga sola al volver a entrar.
+    if(e&&gasFaltaSesion(e.codigo)){setSyncSinSesion();return;}
     // Antes de declarar "sin conexión" se reintenta un par de veces con espera
     // creciente: el Apps Script suele responder al segundo intento cuando
     // estaba dormido, y decir "sin conexión" con la red buena hace desconfiar
@@ -4411,7 +4674,12 @@ function nuevaVariante(){
 function mergeById(local,remote){
   var byId={};
   (remote||[]).forEach(function(it){byId[it.id]=it;});
-  (local||[]).forEach(function(it){byId[it.id]=it;});
+  // Gana la copia local, salvo que la de la nube se haya editado despues (mod):
+  // sin esto, un equipo con la lista vieja deshacia el costo o precio nuevo.
+  (local||[]).forEach(function(it){
+    var r=byId[it.id];
+    byId[it.id]=(r&&(r.mod||0)>(it.mod||0))?r:it;
+  });
   return Object.keys(byId).map(function(k){return byId[k];});
 }
 
@@ -4434,16 +4702,12 @@ function saveCloudData(intento){
   // tenía una copia más vieja en memoria, esta escritura no la borra.
   // Tope largo (60 s) y no el generico: esta es la misma llamada lenta de
   // loadCloudData, medida entre 10 y 48 s.
-  fetchConTope(GAS_URL+"?action=loadCloud&key="+encodeURIComponent(GAS_KEY), 60000)
-    .then(function(r){
-      // Sin este control, la pagina 404 de Google llegaba a r.json(), reventaba
-      // al parsear y caia en el catch de abajo -- que antes escribia la nube
-      // SIN fusionar. Ver el comentario del catch.
-      if(!r.ok) throw new Error("El servidor de Google respondio "+r.status);
-      return r.json();
-    })
+  gasLeer({action:"loadCloud"}, 60000)
     .then(function(data){
-      var rec=(data&&data.record)||{};
+      // Sin "record" la respuesta es un error (de JSONBin o del script), no una
+      // nube vacia. Seguir de largo guardaria sin fusionar y pisaria catalogos.
+      if(!data||!data.record||typeof data.record!=="object")throw new Error("La nube no devolvio datos");
+      var rec=data.record;
       ov[ELIM_ID]=unirLapidas(rec.ov&&rec.ov[ELIM_ID]).out;
       postToGAS(
         {action:"saveCloud",nro:nro,
@@ -4457,11 +4721,22 @@ function saveCloudData(intento){
           tras_list:filtrarVivos("tras",mergeById(TRAS_LIST,rec.tras_list)),
           // reg_list ya no viaja: el registro vive en Firebase.
           },
-        function(){setSyncStatus(true);},
-        function(){setSyncStatus(false);}
+        function(){
+          _nubePendiente=false;
+          setSyncStatus(true);
+          if(!_nubeCargada)loadCloudData();
+        },
+        function(codigo){
+          if(gasFaltaSesion(codigo)){_nubePendiente=true;setSyncSinSesion();}
+          else setSyncStatus(false);
+        }
       );
     })
-    .catch(function(){
+    .catch(function(e){
+      // Se cerro la sesion: el cambio sigue en este equipo y se sube solo al
+      // volver a entrar (nubeSincronizar), mientras no se cierre la pagina.
+      if(e&&gasFaltaSesion(e.codigo)){_nubePendiente=true;setSyncSinSesion();return;}
+
       // ANTES aca se posteaba la configuracion local SIN FUSIONAR, y eso pisaba
       // la nube: lo que otro equipo hubiera agregado al catalogo mientras tanto
       // se borraba. Y como igual llamaba setSyncStatus(true), un guardado que
@@ -4481,8 +4756,23 @@ function saveCloudData(intento){
     });
 }
 
-function postToGAS(payload, onDone, onError, intento){
+// onError recibe el "codigo" del rechazo cuando el problema es la sesion.
+function postToGAS(payload, onDone, onError, intento, renovado){
   if(!GAS_URL){if(onError)onError();return;}
+  // Un rechazo por sesion se repite UNA vez con token nuevo: consta que el
+  // script no guardo nada, asi que no puede dejar filas ni PDF repetidos.
+  function rechazo(codigo){
+    if(!renovado&&gasReintentable(codigo)){
+      setTimeout(function(){ postToGAS(payload, onDone, onError, intento, true); }, 1500);
+      return;
+    }
+    if(onError)onError(codigo);
+  }
+  gasToken(renovado).then(function(token){
+    enviarAGAS(token, payload, onDone, onError, intento, renovado, rechazo);
+  }, function(e){ rechazo(e&&e.codigo); });
+}
+function enviarAGAS(token, payload, onDone, onError, intento, renovado, rechazo){
   intento = intento || 0;
   var xhr=new XMLHttpRequest();
   xhr.open("POST", GAS_URL, true);
@@ -4511,7 +4801,7 @@ function postToGAS(payload, onDone, onError, intento){
   function fallo(status){
     var seguroReintentar = (status===404 || status===0 || (status>=500 && status<600));
     if(seguroReintentar && intento<2){
-      setTimeout(function(){ postToGAS(payload, onDone, onError, intento+1); }, (intento+1)*2000);
+      setTimeout(function(){ postToGAS(payload, onDone, onError, intento+1, renovado); }, (intento+1)*2000);
       listo=true;   // esta vuelta ya se cedio al reintento
       return;
     }
@@ -4520,13 +4810,23 @@ function postToGAS(payload, onDone, onError, intento){
   xhr.onreadystatechange=function(){
     if(xhr.readyState===4){
       if(listo)return;
-      if(xhr.status>=200&&xhr.status<400) terminar(true, xhr.responseText);
+      if(xhr.status>=200&&xhr.status<400){
+        // El script siempre responde 200, tambien cuando rechaza. Sin mirar el
+        // contenido, un rechazo pasaba por guardado y su texto por enlace.
+        var texto=String(xhr.responseText||"").trim(), d=null;
+        if(texto.charAt(0)==="{"){try{d=JSON.parse(texto);}catch(e){}}
+        if(d&&d.codigo){ listo=true; rechazo(d.codigo); }
+        // Pagina de error de Google, {error} del script o {message} de JSONBin.
+        // No se reintenta: no se sabe hasta donde alcanzo a llegar.
+        else if(texto.charAt(0)==="<"||(d&&(d.error||(d.message&&!d.record)))) terminar(false);
+        else terminar(true, texto);
+      }
       else fallo(xhr.status);
     }
   };
   xhr.onerror=function(){ if(!listo) fallo(0); };
   xhr.ontimeout=function(){ terminar(false); };
-  xhr.send(JSON.stringify(Object.assign({},payload,{key:GAS_KEY})));
+  xhr.send(JSON.stringify(Object.assign({},payload,{idToken:token})));
 }
 
 function saveQuoteRecord(data){
@@ -4621,6 +4921,13 @@ var REG_FB_LISTO=false;
 // Script -- porque si cada una decidiera distinto, cual gana dependeria del
 // orden en que responde la red.
 function mejorRegistro(a, b){
+  var g=elegirRegistro(a,b), otro=g===a?b:a;
+  if(g&&otro&&nombreClaveCot(g.nombre)===nombreClaveCot(otro.nombre)){
+    ["dir","email","tipoCli"].forEach(function(k){if(!g[k]&&otro[k])g[k]=otro[k];});
+  }
+  return g;
+}
+function elegirRegistro(a, b){
   if(!a)return b;
   if(!b)return a;
   // El estado manda sobre el conteo de contactos. Perder un contacto anotado
@@ -4844,7 +5151,12 @@ function guardarLiquidacion(nro){
 function registrarCotizacion(P){
   var servicios=carrito.map(function(p){return p.tipo;}).filter(function(v,i,a){return v&&a.indexOf(v)===i;}).join(" + ")||"—";
   var ya=REG_LIST.find(function(r){return String(r.nro)===String(P.nro);});
-  if(ya)return;
+  if(ya){
+    // Se volvió a generar la misma cotización: si ahora vienen más datos del
+    // cliente (dirección, correo...), se guardan. Montos y seguimiento no cambian.
+    if(actualizarClienteReg(ya,P))saveRegList();
+    return;
+  }
   // Se guarda el telefono y la comuna ademas del nombre: sin telefono no hay
   // forma de hacerle seguimiento a la cotizacion sin ir a buscar el dato a
   // otro lado, que es exactamente lo que hace que el seguimiento no se haga.
@@ -4855,6 +5167,8 @@ function registrarCotizacion(P){
     estado:"Pendiente",
     tel:P.tel||"", comuna:P.comuna||"", rut:P.rut||"",
     contacto:P.contacto||"",
+    // Todos los datos del cliente, para volver a cargarlos desde el buscador.
+    dir:P.dir||"", email:P.email||"", tipoCli:P.tipoCli||"",
     // Si el trabajo es en otra dirección, lo de arriba (dirección y comuna) es la
     // facturación y el lugar del trabajo queda aparte.
     dirFact:P.obraDir?(P.dir||""):"", comunaFact:P.obraDir?(P.comuna||""):"",
@@ -4866,6 +5180,15 @@ function registrarCotizacion(P){
   renderStatsAdmin();
   renderSeguimiento();
   vincularCotizacionNueva(P);
+}
+
+function actualizarClienteReg(r,P){
+  if(nombreClaveCot(r.nombre)!==nombreClaveCot(P.nombre))return false; // otro cliente con el mismo N°
+  var nuevos={dir:P.dir,email:P.email,tipoCli:P.tipoCli,tel:P.tel,rut:P.rut,contacto:P.contacto,comuna:P.comuna,
+    dirTrabajo:P.obraDir,comunaTrabajo:P.obraCom,dirFact:P.obraDir?P.dir:"",comunaFact:P.obraDir?P.comuna:""};
+  var cambio=false;
+  Object.keys(nuevos).forEach(function(k){if(nuevos[k]&&r[k]!==nuevos[k]){r[k]=nuevos[k];cambio=true;}});
+  return cambio;
 }
 
 // Preguntar al generar, no solo despues. Si el cliente ya tiene una cotizacion
@@ -5137,8 +5460,7 @@ function completarDesdeHistorial(faltan, listo){
     while(pendientes.length && enVuelo<MAX){
       (function(r){
         enVuelo++;
-        fetchConTope(GAS_URL+"?nro="+encodeURIComponent(r.nro)+"&key="+encodeURIComponent(GAS_KEY))
-          .then(function(res){return res.json();})
+        gasLeer({action:"buscar",nro:r.nro})
           .then(function(d){
             if(d&&!d.error){
               // La planilla puede devolver "#ERROR!" en una celda con formula
@@ -5235,8 +5557,7 @@ function corregirDesdeLaPlanilla(){
     while(porRevisar.length && enVuelo<MAX){
       (function(r){
         enVuelo++;
-        fetchConTope(GAS_URL+"?nro="+encodeURIComponent(r.nro)+"&key="+encodeURIComponent(GAS_KEY))
-          .then(function(res){return res.json();})
+        gasLeer({action:"buscar",nro:r.nro})
           .then(function(d){
             if(!d)return;
             if(d.error){
@@ -5329,34 +5650,158 @@ function cliCargar(cb){
   });
 }
 function cliCerrarSug(){var b=document.getElementById("cli-sug");if(b)b.style.display="none";}
+
+// ── Clientes sacados de las cotizaciones ya hechas (v38) ──
+// No todo el que cotiza entra al Indicador: ahí van los que hicieron el trabajo.
+// Pero sus datos ya se escribieron una vez, y quedan en el registro de
+// cotizaciones. Se agrupan por persona + lugar (la misma persona puede tener
+// casa y oficina), partiendo por la cotización más nueva; lo que a esa le falte
+// se completa con las anteriores del mismo cliente en el mismo lugar.
+function cliDato(v){var t=String(v==null?"":v).trim();return /^#ERROR/i.test(t)?"":t;}
+function cliDirNorm(t){return cliNorm(t).replace(/[^a-z0-9]+/g," ").trim();}
+function cliNombreCompatible(a,b){
+  a=nombreClaveCot(a);b=nombreClaveCot(b);
+  if(!a||!b)return false;
+  return a===b||a.indexOf(b+" ")===0||b.indexOf(a+" ")===0;
+}
+// a y b: {nombres:[], rut, tel}
+function cliMismaPersona(a,b){
+  var ra=rutNormalizado(a.rut), rb=rutNormalizado(b.rut);
+  var ta=telNormalizado(a.tel), tb=telNormalizado(b.tel);
+  if(ra&&rb)return ra===rb;
+  var igual=false, parecido=false;
+  a.nombres.forEach(function(x){b.nombres.forEach(function(y){
+    if(!x||!y)return;
+    if(nombreClaveCot(x)===nombreClaveCot(y))igual=true;
+    if(cliNombreCompatible(x,y))parecido=true;
+  });});
+  if(ta&&tb)return ta===tb&&parecido;
+  return igual;
+}
+// a y b: {dir, com}. Un dato en blanco no contradice a nada.
+function cliMismoLugar(a,b){
+  var ca=cliNorm(a.com), cb=cliNorm(b.com);
+  if(ca&&cb&&ca!==cb)return false;
+  var da=cliDirNorm(a.dir), db=cliDirNorm(b.dir);
+  if(da&&db&&(da+" ").indexOf(db+" ")!==0&&(db+" ").indexOf(da+" ")!==0)return false;
+  return true;
+}
+function cliEsRazonSocial(n){
+  return /(^|\s)(constructora|empresa|spa|s\.p\.a\.?|ltda\.?|limitada|s\.a\.?|sociedad|comercial|inmobiliaria|hotel|cl[ií]nica|colegio|restaurant|servicios|distribuidora)(\s|$)/i.test(String(n||""));
+}
+function cliDeRegistro(r){
+  var contacto=cliDato(r.contacto), nombre=cliDato(r.nombre);
+  return {
+    nombre:nombre, contacto:contacto,
+    tipo:r.tipoCli||((contacto||cliEsRazonSocial(nombre))?"Empresa":"Particular"),
+    rut:cliDato(r.rut), tel:cliDato(r.tel), email:cliDato(r.email),
+    dir:cliDato(r.dir)||cliDato(r.dirFact), com:cliDato(r.comuna),
+    obraDir:cliDato(r.dirTrabajo), obraCom:cliDato(r.comunaTrabajo),
+    nro:r.nro, fecha:fechaISO(r.fecha), total:r.total, nros:[String(r.nro)],
+    // Las cotizaciones de antes de la v38 no guardaban dirección ni correo.
+    antigua:r.dir===undefined&&r.email===undefined
+  };
+}
+// El lugar que identifica la ficha es donde se hace el trabajo.
+function cliLugar(g){return g.obraDir?{dir:g.obraDir,com:g.obraCom}:{dir:g.dir,com:g.com};}
+function cliDeCotizaciones(){
+  var regs=(REG_LIST||[]).filter(function(r){return r&&cliDato(r.nombre);}).map(cliDeRegistro);
+  regs.sort(function(a,b){return b.fecha.localeCompare(a.fecha)||((parseInt(b.nro,10)||0)-(parseInt(a.nro,10)||0));});
+  var grupos=[];
+  regs.forEach(function(c){
+    var g=null;
+    for(var i=0;i<grupos.length;i++){
+      var x=grupos[i];
+      if(cliMismaPersona({nombres:[x.nombre],rut:x.rut,tel:x.tel},{nombres:[c.nombre],rut:c.rut,tel:c.tel})
+         &&cliMismoLugar(cliLugar(x),cliLugar(c))){g=x;break;}
+    }
+    if(!g){grupos.push(c);return;}
+    g.nros=g.nros.concat(c.nros);
+    ["rut","tel","email","contacto","com"].forEach(function(k){if(!g[k])g[k]=c[k];});
+    // La dirección se copia en bloque, para no mezclar la de una cotización con la de otra.
+    if(!g.dir&&!g.obraDir&&(c.dir||c.obraDir)){g.dir=c.dir;g.com=c.com||g.com;g.obraDir=c.obraDir;g.obraCom=c.obraCom;}
+    if(!c.antigua)g.antigua=false;
+  });
+  grupos.forEach(function(g){
+    var digitos=String(g.tel).replace(/\D/g,"");
+    g._q=cliNorm([g.nombre,g.contacto,g.rut,g.tel,digitos.slice(-8),g.com,g.dir,g.obraDir,g.obraCom,g.email,g.nros.join(" ")].join(" "));
+  });
+  return grupos;
+}
+// ¿Esta cotización es del mismo cliente y lugar que una ficha del Indicador?
+function cliEsLaFicha(c,g){
+  return cliMismaPersona({nombres:[c.cliente,c.empresa],rut:c.rutEmpresa||c.rut,tel:c.telefono},{nombres:[g.nombre],rut:g.rut,tel:g.tel})
+    &&cliMismoLugar({dir:c.direccion,com:c.comuna},cliLugar(g));
+}
+// Primero coincidencias por inicio de palabra ("ro" -> Rodolfo, Rossana, no
+// Carolina); si no hay ninguna en ninguna fuente, vale en cualquier parte.
+function cliFiltrar(listas,palabras){
+  function porInicio(c){return palabras.every(function(w){return (" "+c._q).indexOf(" "+w)>=0;});}
+  function enCualquiera(c){return palabras.every(function(w){return c._q.indexOf(w)>=0;});}
+  var res=listas.map(function(l){return l.filter(porInicio);});
+  if(res.every(function(l){return !l.length;}))res=listas.map(function(l){return l.filter(enCualquiera);});
+  return res;
+}
+function cliTelTexto(t){
+  var p=cliTelPartes(t);
+  return p.num?(p.pre==="+"?"+"+p.num:p.pre+" "+p.num):"";
+}
+function cliFechaTexto(iso){var p=String(iso||"").split("-");return p.length===3?p[2]+"-"+p[1]+"-"+p[0]:"";}
 function cliBuscar(){
   var inp=document.getElementById("cli-buscar"), box=document.getElementById("cli-sug");
   if(!inp||!box)return;
   var q=cliNorm(inp.value);
   if(q.length<2){box.style.display="none";return;}
   box.style.display="block";
-  box.innerHTML='<div style="padding:10px 12px;color:var(--txt3);font-size:13px">Buscando…</div>';
-  cliCargar(function(lista){
-    if(cliNorm(inp.value)!==q)return; // ya escribio otra cosa
-    if(!lista){box.innerHTML='<div style="padding:10px 12px;color:#e67e22;font-size:13px">No se pudo leer el Indicador. Revisa tu sesión y conexión.</div>';return;}
-    var palabras=q.split(" ");
-    // primero coincidencias por inicio de palabra ("ro" -> Rodolfo, Rossana, no Carolina);
-    // si no hay ninguna, se acepta que el texto esté en cualquier parte.
-    var res=lista.filter(function(c){return palabras.every(function(w){return (" "+c._q).indexOf(" "+w)>=0;});});
-    if(!res.length)res=lista.filter(function(c){return palabras.every(function(w){return c._q.indexOf(w)>=0;});});
-    res=res.sort(function(a,b){
+  var palabras=q.split(" ");
+  var cots=cliDeCotizaciones();
+
+  function fila(i,titulo,sub){
+    return '<div onmousedown="cliElegir('+i+')" onmouseover="this.style.background=\'var(--bg3)\'" onmouseout="this.style.background=\'transparent\'" style="padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--brd);background:transparent">'
+      +'<div style="font-weight:700;color:var(--txt)">'+esc(titulo)+'</div>'
+      +'<div style="font-size:12px;color:var(--txt3)">'+sub+'</div></div>';
+  }
+  function rotulo(t){return '<div style="padding:7px 12px 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--cy)">'+t+'</div>';}
+  function nota(t,color){return '<div style="padding:10px 12px;color:'+(color||"var(--txt3)")+';font-size:13px">'+t+'</div>';}
+
+  // estado: "cargando", "ok" o "error" (lectura del Indicador)
+  function pintar(lista,estado){
+    var r=cliFiltrar([lista||[],cots],palabras);
+    var ind=r[0].sort(function(a,b){
       var an=cliNorm(a.cliente).indexOf(palabras[0])===0?0:1, bn=cliNorm(b.cliente).indexOf(palabras[0])===0?0:1;
       return (an-bn)||String(a.cliente).localeCompare(String(b.cliente),"es");
     }).slice(0,8);
-    if(!res.length){box.innerHTML='<div style="padding:10px 12px;color:var(--txt3);font-size:13px">Sin resultados en el Indicador.</div>';return;}
-    window._cliRes=res;
-    box.innerHTML=res.map(function(c,i){
+    // Lo que ya aparece como ficha del Indicador no se repite abajo.
+    // Primero los que se llaman así; dentro de eso, la cotización más nueva (sort estable).
+    function porNombre(g){return cliNorm(g.nombre).indexOf(palabras[0])===0?0:1;}
+    var cot=r[1].filter(function(g){return !ind.some(function(c){return cliEsLaFicha(c,g);});})
+      .sort(function(a,b){return porNombre(a)-porNombre(b);}).slice(0,8);
+    var elegibles=ind.map(function(c){
+      return {ind:c, cot:cots.filter(function(g){return cliEsLaFicha(c,g);})};
+    }).concat(cot.map(function(g){return {reg:g};}));
+    window._cliRes=elegibles;
+
+    var h="", n=0;
+    if(estado==="cargando")h+=nota("Buscando en el Indicador…");
+    if(estado==="error")h+=nota("No se pudo leer el Indicador. Revisa tu sesión y conexión.","#e67e22");
+    if(ind.length)h+=rotulo("Del Indicador")+ind.map(function(c){
       var sub=[c.empresa,c.lugar,c.comuna,c.direccion].filter(Boolean).join(" · ");
       var tel=c.telefono?(c.telefonoExtranjero?"+"+c.telefono:"+569 "+String(c.telefono).slice(-8)):"";
-      return '<div onmousedown="cliElegir('+i+')" onmouseover="this.style.background=\'var(--bg3)\'" onmouseout="this.style.background=\'transparent\'" style="padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--brd);background:transparent">'
-        +'<div style="font-weight:700;color:var(--txt)">'+esc(c.cliente)+'</div>'
-        +'<div style="font-size:12px;color:var(--txt3)">'+esc(sub)+(tel?(sub?" · ":"")+esc(tel):"")+'</div></div>';
+      return fila(n++,c.cliente,esc(sub)+(tel?(sub?" · ":"")+esc(tel):""));
     }).join("");
+    if(cot.length)h+=rotulo("De tus cotizaciones")+cot.map(function(g){
+      var datos=[g.contacto,g.obraCom||g.com,g.obraDir||g.dir,cliTelTexto(g.tel)].filter(Boolean).join(" · ");
+      var ref="Cotización N° "+g.nro+(g.fecha?" del "+cliFechaTexto(g.fecha):"")+(g.total?" · "+fmt(g.total):"")+(g.nros.length>1?" · "+g.nros.length+" cotizaciones":"");
+      return fila(n++,g.nombre,(datos?esc(datos)+"<br>":"")+esc(ref));
+    }).join("");
+    if(!ind.length&&!cot.length&&estado!=="cargando")h+=nota(estado==="error"?"Sin resultados en tus cotizaciones.":"Sin resultados en el Indicador ni en tus cotizaciones.");
+    box.innerHTML=h;
+  }
+
+  pintar(CLI_IND,"cargando");
+  cliCargar(function(lista){
+    if(cliNorm(inp.value)!==q)return; // ya escribio otra cosa
+    pintar(lista,lista?"ok":"error");
   });
 }
 function cliSetSelect(sel,valor){
@@ -5366,43 +5811,119 @@ function cliSetSelect(sel,valor){
   for(i=0;i<opts.length;i++){var o=cliNorm(opts[i].value);if(o&&(v.indexOf(o)>=0||o.indexOf(v)>=0)){sel.value=opts[i].value;return true;}}
   return false;
 }
-function cliElegir(i){
-  var c=(window._cliRes||[])[i];
-  if(!c)return;
-  var emp=c.tipo==="empresa"||!!(c.empresa&&String(c.empresa).trim())||!!c.rutEmpresa;
-  setTipoCliente(emp?"Empresa":"Particular");
-  document.getElementById("cnombre").value=emp?(c.empresa||c.cliente):c.cliente;
-  // La ficha del Indicador se llama como la persona con la que se habla; si hay
-  // empresa y no se anotó un contacto aparte, esa persona es el contacto.
-  var _cc=document.getElementById("ccontacto");
-  if(_cc)_cc.value=emp?(c.contacto||((c.empresa&&c.cliente&&c.cliente!==c.empresa)?c.cliente:"")):"";
-  var rut=emp?(c.rutEmpresa||c.rut||""):(c.rut||"");
+// Teléfono guardado (con o sin prefijo) -> selector + número del formulario.
+function cliTelPartes(t){
+  var s=String(t||"").trim(), d=s.replace(/\D/g,"");
+  if(!d)return {pre:"+569",num:""};
+  function local(pre,x){var u=x.slice(-8);return {pre:pre,num:u.length>4?u.slice(0,4)+" "+u.slice(4):u};}
+  if(/^\+\s/.test(s))return {pre:"+",num:d};
+  if(/^\+569/.test(s))return local("+569",d.slice(3));
+  if(/^\+562/.test(s))return local("+562",d.slice(3));
+  if(d.length===11&&d.indexOf("569")===0)return local("+569",d);
+  if(d.length===11&&d.indexOf("562")===0)return local("+562",d);
+  if(d.length===9&&d.charAt(0)==="2")return local("+562",d);
+  if(d.length<=9)return local("+569",d);
+  return {pre:"+",num:d};
+}
+// d: {tipo, nombre, contacto, rut, telPre, telNum, dir, com, email, obraDir, obraCom}
+function cliLlenar(d){
+  function comuna(id,v){
+    var sc=document.getElementById(id);
+    if(v&&cliSetSelect(sc,v))setComunaValor(id,sc.value);
+    else setComunaValor(id,v||"");
+  }
+  setTipoCliente(d.tipo);
+  document.getElementById("cnombre").value=d.nombre||"";
+  var cc=document.getElementById("ccontacto");
+  if(cc)cc.value=d.contacto||"";
   var rutEl=document.getElementById("crut");
-  rutEl.value=rut;
+  rutEl.value=d.rut||"";
   if(typeof checkRut==="function")checkRut(rutEl);
-  var pre=document.getElementById("ctel-pre"), num=document.getElementById("ctel-num");
-  var dig=String(c.telefono||"").replace(/\D/g,"");
-  if(dig){
-    if(c.telefonoExtranjero){pre.value="+";num.value=dig;}
-    else{
-      pre.value=c.telefonoFijo?"+562":"+569";
-      var u=dig.slice(-8);
-      num.value=u.slice(0,4)+" "+u.slice(4);
-    }
-  }else{num.value="";}
-  document.getElementById("cdir").value=[c.direccion,c.detalle].filter(Boolean).join(", ");
+  document.getElementById("ctel-pre").value=d.telPre||"+569";
+  document.getElementById("ctel-num").value=d.telNum||"";
+  document.getElementById("cdir").value=d.dir||"";
+  document.getElementById("cemail").value=d.email||"";
   if(typeof limpiarTrabajo==="function")limpiarTrabajo();
-  var _sc=document.getElementById("ccom");
-  if(c.comuna&&cliSetSelect(_sc,c.comuna))setComunaValor("ccom",_sc.value);
-  else setComunaValor("ccom",c.comuna||"");
+  comuna("ccom",d.com);
+  if(d.obraDir){
+    setTrabajoActivo(true);
+    document.getElementById("cobra-dir").value=d.obraDir;
+    comuna("cobra-com",d.obraCom);
+  }
   var inp=document.getElementById("cli-buscar"); if(inp)inp.value="";
   cliCerrarSug();
+}
+function cliAviso(texto){
   var msg=document.getElementById("cli-msg");
-  if(msg){
-    var falta=[]; if(!rut)falta.push("RUT"); if(!dig)falta.push("teléfono"); if(!(c.direccion))falta.push("dirección"); if(!c.comuna)falta.push("comuna");
-    msg.style.display="block";
-    msg.textContent="Datos cargados de «"+c.cliente+"»"+([c.lugar,c.comuna].filter(Boolean).length?" ("+[c.lugar,c.comuna].filter(Boolean).join(" · ")+")":"")+(falta.length?". Falta en el Indicador: "+falta.join(", ")+".":".");
-  }
+  if(!msg)return null;
+  msg.style.display="block";
+  msg.textContent=texto;
+  return msg;
+}
+function cliFaltantes(d){
+  var f=[]; if(!d.rut)f.push("RUT"); if(!d.telNum)f.push("teléfono"); if(!d.dir)f.push("dirección"); if(!d.com)f.push("comuna"); if(!d.email)f.push("correo");
+  return f;
+}
+function cliElegir(i){
+  var e=(window._cliRes||[])[i];
+  if(!e)return;
+  if(e.reg)cliElegirCotizacion(e.reg);
+  else cliElegirIndicador(e.ind,e.cot||[]);
+}
+function cliElegirIndicador(c,cots){
+  var emp=c.tipo==="empresa"||!!(c.empresa&&String(c.empresa).trim())||!!c.rutEmpresa;
+  // Lo que la ficha no tenga se completa con las cotizaciones de ese cliente.
+  function deCot(k){for(var i=0;i<cots.length;i++){if(cots[i][k])return cots[i][k];}return "";}
+  var dig=String(c.telefono||"").replace(/\D/g,"");
+  var tel={pre:"+569",num:""};
+  if(dig){
+    if(c.telefonoExtranjero)tel={pre:"+",num:dig};
+    else{var u=dig.slice(-8);tel={pre:c.telefonoFijo?"+562":"+569",num:u.slice(0,4)+" "+u.slice(4)};}
+  }else tel=cliTelPartes(deCot("tel"));
+  var dir=[c.direccion,c.detalle].filter(Boolean).join(", ");
+  if(!c.direccion){var conDir=deCot("obraDir")||deCot("dir");if(conDir)dir=conDir;}
+  var d={
+    tipo:emp?"Empresa":"Particular",
+    nombre:emp?(c.empresa||c.cliente):c.cliente,
+    // La ficha del Indicador se llama como la persona con la que se habla; si hay
+    // empresa y no se anotó un contacto aparte, esa persona es el contacto.
+    contacto:emp?(c.contacto||((c.empresa&&c.cliente&&c.cliente!==c.empresa)?c.cliente:"")):"",
+    rut:(emp?(c.rutEmpresa||c.rut||""):(c.rut||""))||deCot("rut"),
+    telPre:tel.pre, telNum:tel.num, dir:dir,
+    com:c.comuna||deCot("obraCom")||deCot("com"),
+    email:c.email||deCot("email")
+  };
+  cliLlenar(d);
+  var falta=cliFaltantes(d);
+  cliAviso("Datos cargados de «"+c.cliente+"»"+([c.lugar,c.comuna].filter(Boolean).length?" ("+[c.lugar,c.comuna].filter(Boolean).join(" · ")+")":"")+(falta.length?". Falta: "+falta.join(", ")+".":"."));
+}
+function cliElegirCotizacion(g){
+  var tel=cliTelPartes(g.tel);
+  var d={tipo:g.tipo,nombre:g.nombre,contacto:g.contacto,rut:g.rut,telPre:tel.pre,telNum:tel.num,
+    dir:g.dir,com:g.com,email:g.email,obraDir:g.obraDir,obraCom:g.obraCom};
+  cliLlenar(d);
+  var falta=cliFaltantes(d);
+  var sinGuardar=g.antigua&&(!d.dir||!d.email);
+  var msg=cliAviso("Datos cargados de la cotización N° "+g.nro+" de «"+g.nombre+"»"+(falta.length?". Falta: "+falta.join(", ")+".":".")
+    +(sinGuardar?" Esa cotización es anterior y no dejó guardados dirección ni correo; quedarán guardados al generar la nueva.":""));
+  if(sinGuardar&&msg)cliEnlazarPDF(msg,g.nro);
+}
+// Para las cotizaciones antiguas: deja a mano su PDF, que sí trae todos los datos.
+function cliEnlazarPDF(msg,nro){
+  if(!GAS_URL)return;
+  var texto=msg.textContent;
+  gasLeer({action:"buscar",nro:nro})
+    .then(function(data){
+      if(msg.textContent!==texto)return; // ya se eligió otro cliente
+      var link=data&&!data.error?String(data.link||"").trim():"";
+      if(!/^https:\/\//.test(link))return;
+      var a=document.createElement("a");
+      a.href=link;a.target="_blank";a.rel="noopener";
+      a.textContent="Ver el PDF N° "+nro;
+      a.style.cssText="display:block;margin-top:4px;color:var(--cy);font-weight:700";
+      msg.appendChild(a);
+    })
+    .catch(function(){});
 }
 
 function completarDesdeIndicador(faltan, delHistorial){
@@ -6485,7 +7006,7 @@ function renderAdmin(){
   agrEq.orden.forEach(function(clave){
     var tipo=agrEq.display[clave];
     var idsTipo=grupos[clave].map(function(p){return p.id;}).join(',');
-    html+='<div class="gl adm-tipo" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><input type="text" value="'+esc(tipo)+'" data-ids="'+idsTipo+'" data-campo="tipo" onchange="renombrarGrupo(this.dataset.ids.split(\',\'),this.dataset.campo,this.value)" style="background:transparent;border:none;outline:none;padding:0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;width:'+(Math.ceil(tipo.length*1.45)+3)+'ch;max-width:100%">'
+    html+='<div class="gl adm-tipo" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><textarea rows="1" class="adm-auto adm-tipo-nom" data-ids="'+idsTipo+'" data-campo="tipo" oninput="ajustarAreaAdm(this)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.blur();}" onchange="renombrarGrupo(this.dataset.ids.split(\',\'),this.dataset.campo,this.value)">'+esc(tipo)+'</textarea>'
       +'<button type="button" class="adm-delg" data-ids="'+idsTipo+'" data-label="'+esc(tipo)+'" title="Elimina este tipo con todos sus equipos" onclick="eliminarEquiposGrupo(this.dataset.ids.split(\',\'),this.dataset.label)">🗑 Eliminar tipo</button></div>';
 
     // Sub-agrupar por marca + modelo dentro de cada tipo
@@ -6776,6 +7297,8 @@ document.addEventListener("DOMContentLoaded", function(){
   document.getElementById("cartlista").addEventListener("click",function(e){
     var btn=e.target.closest(".bdel");
     if(btn)removeItem(parseInt(btn.getAttribute("data-idx")));
+    var mv=e.target.closest(".bmov");
+    if(mv&&!mv.disabled)moverLinea(parseInt(mv.getAttribute("data-mov")),parseInt(mv.getAttribute("data-dir")));
   });
   // Instalacion
   document.getElementById("itipogrupo").addEventListener("change",function(){document.getElementById("itipo").value="";updateItipoSelect();calcInst();});
@@ -7186,12 +7709,14 @@ firebase.auth().onAuthStateChanged(function(user){
   var ov=document.getElementById('lock-overlay');
   if(user&&!user.isAnonymous&&!leonSesionPermitida())user=null;
   if(user&&!user.isAnonymous){
+    nubeAlEntrar();
     cargarRolUsuario(user,function(){
       if(ov)ov.style.display='none';
       cargarRegDeFirebase();
     });
   }else{
     LEON_USUARIO=null;_fbIdToken=null;
+    nubeAlSalir();
     if(ov){
       ov.style.display='flex';
       document.getElementById('lock-input').value='';
@@ -7685,7 +8210,7 @@ if("serviceWorker" in navigator){
 // ═══════════════════════════════════════
 (function(){
   var KEY="cot_borrador_v1",MAX_MS=7*24*3600*1000;
-  var GAN_BUENA=20,GAN_JUSTA=10; // % de ganancia sobre el costo
+  var GAN_BUENA=20; // % de ganancia sobre el costo
   var CAMPOS=["cnombre","ccontacto","crut","cdir","ccom","cobra-dir","cobra-com","cemail","ctel-pre","ctel-num","validez","cyberdisc","cvendedor","ind-duracion"];
   var pendiente=false,restaurando=false,timer=null;
   function el(i){return document.getElementById(i);}
@@ -7746,19 +8271,18 @@ if("serviceWorker" in navigator){
 
   // ── Semáforo de ganancia ──
   var verGan=false;try{verGan=localStorage.getItem("cot_ver_ganancia")==="1";}catch(e){}
-  // El límite de «ganancia baja» es el mínimo editable del administrador (v35).
-  function nivel(g){var piso=pisoGanancia();return g>=Math.max(GAN_BUENA,piso)?"ok":(g>=piso-0.05?"med":"bajo");}
+  // En rojo solo lo que queda bajo el costo.
+  function nivel(g){return g>=GAN_BUENA?"ok":(g>=-0.05?"med":"bajo");}
   function semaforo(){
     var lista=el("cartlista"),card=el("cartcard");
     if(!lista||!card||card.style.display==="none")return;
     var cy=parseInt((el("cyberdisc")||{}).value||0,10)||0;
     var filas=lista.querySelectorAll(".ci");
-    var totGan=0,totCosto=0,bajas=0,eqLista=0,eqLinea=0,eqGlobal=0;
+    var totGan=0,totCosto=0,bajas=0,eqLista=0,eqLinea=0,eqGlobal=0,hayEq=false,hayMat=false;
     (window.carrito||[]).forEach(function(it,i){
-      var fila=filas[i];if(!fila||!it.esEquipo)return;
-      var p=it.cod?CAT.find(function(x){return x.id===it.cod;}):null;
-      if(!p)return;
-      var costo=getCosto(p);if(!(costo>0))return;
+      var fila=filas[i];if(!fila)return;
+      var costo=costoLinea(it);if(!(costo>0))return;
+      if(it.esEquipo)hayEq=true;else hayMat=true;
       var cant=it.cant||1;
       var precio=(it.neto*cant*(1-(it.disc||0)/100)-montoGlobalLinea(it,cy))/cant;
       var gan=(precio-costo)/costo*100,monto=(precio-costo)*cant;
@@ -7766,7 +8290,7 @@ if("serviceWorker" in navigator){
       eqLista+=it.neto*cant;eqLinea+=it.neto*(1-(it.disc||0)/100)*cant;eqGlobal+=montoGlobalLinea(it,cy);
       var n=nivel(gan);if(n==="bajo")bajas++;
       var sub=fila.querySelector("div > div:nth-child(2)");if(!sub)return;
-      var txt=verGan?("Ganancia "+gan.toFixed(1).replace(".",",")+" % · "+fmt(monto)):({ok:"Ganancia buena",med:"Ganancia justa",bajo:"Ganancia baja"})[n];
+      var txt=verGan?("Ganancia "+gan.toFixed(1).replace(".",",")+" % · "+fmt(monto)):({ok:"Ganancia buena",med:"Ganancia justa",bajo:"Bajo el costo"})[n];
       sub.insertAdjacentHTML("beforeend",' · <span class="mg mg-'+n+'">● '+txt+'</span>');
     });
     var box=el("mg-total");
@@ -7775,25 +8299,21 @@ if("serviceWorker" in navigator){
       var tot=el("totales");if(tot&&tot.parentNode)tot.parentNode.insertBefore(box,tot.nextSibling);
     }
     var h="";
+    var que=hayMat?(hayEq?'equipos y materiales':'materiales'):'equipos';
     // ── Aviso interno de descuentos (v36): qué escribiste, qué ve el cliente y
     // cuánta ganancia te cuesta. Solo en pantalla; el PDF no cambia.
     var t=totalesCarrito(),pc=function(n){return fmtPct(n)+' %';};
-    // Qué significan los puntos del global en esta cotización (equipos vs. resto).
-    var otrosGlobal=t.dM-eqGlobal>0.5;
-    var notaGlobal=(totCosto>0&&eqGlobal>0?'En equipos te cuesta '+fmtPct(eqGlobal/totCosto*100)+' pts de ganancia, lo mismo que escribiste':'')
-      +(otrosGlobal?(totCosto>0&&eqGlobal>0?'; en ':'En ')+'instalación y lo demás sin costo es '+t.cyberPct+' % de su precio':'')+'.';
     if(t.dL>0.5||t.dM>0){
       var dd='<div class="mg-desc"><div class="mg-desc-t">Aviso de descuentos · solo para ti, no sale en el PDF</div>';
       if(t.dL>0.5){
         dd+='<div class="mg-desc-f"><span>Descuento en ítems · el cliente ve</span><span>−'+pc(t.dL/t.lista*100)+' · −'+fmt(t.dL)+'</span></div>';
-        if(verGan&&totCosto>0&&eqLista-eqLinea>0.5)dd+='<div class="mg-desc-n">En equipos te cuesta '+fmtPct((eqLista-eqLinea)/totCosto*100)+' pts de ganancia.</div>';
+        if(verGan&&totCosto>0&&eqLista-eqLinea>0.5)dd+='<div class="mg-desc-n">En '+que+' te cuesta '+fmtPct((eqLista-eqLinea)/totCosto*100)+' pts de ganancia.</div>';
       }
       if(t.dM>0){
-        dd+='<div class="mg-desc-f"><span>Descuento global '+t.cyberPct+' pts · el cliente ve</span><span>−'+pc(t.pctGlobal)+' · −'+fmt(t.dM)+'</span></div>';
-        if(verGan)dd+='<div class="mg-desc-n">'+notaGlobal+'</div>';
+        dd+='<div class="mg-desc-f"><span>Descuento global '+t.cyberPct+unidadGlobal()+' · el cliente ve</span><span>−'+pc(t.pctGlobal)+' · −'+fmt(t.dM)+'</span></div>';
       }
       dd+='<div class="mg-desc-f mg-desc-tot"><span><b>Descuento total que ve el cliente</b> (contra el valor de lista)</span><span>−'+pc((t.lista-t.nD)/t.lista*100)+' · −'+fmt(t.lista-t.nD)+'</span></div>';
-      if(verGan&&totCosto>0)dd+='<div class="mg-desc-f"><span>Tu ganancia en equipos</span><span>'+pc((eqLista-totCosto)/totCosto*100)+' → '+pc(totGan/totCosto*100)+' (−'+fmtPct((eqLista-totCosto-totGan)/totCosto*100)+' pts)</span></div>';
+      if(verGan&&totCosto>0)dd+='<div class="mg-desc-f"><span>Tu ganancia en '+que+'</span><span>'+pc((eqLista-totCosto)/totCosto*100)+' → '+pc(totGan/totCosto*100)+' (−'+fmtPct((eqLista-totCosto-totGan)/totCosto*100)+' pts)</span></div>';
       h+=dd+'</div>';
     }
     // Aviso pegado al selector del descuento global.
@@ -7803,15 +8323,34 @@ if("serviceWorker" in navigator){
       cs.parentNode.parentNode.insertBefore(ca,cs.parentNode.nextSibling);
     }
     if(ca){
-      if(t.dM>0){
-        ca.style.display="";
-        ca.innerHTML='Pusiste '+t.cyberPct+' pts → el cliente ve −'+pc(t.pctGlobal)+' sobre el subtotal (−'+fmt(t.dM)+' neto) y −'+pc((t.lista-t.nD)/t.lista*100)+' en total contra el valor de lista.'
-          +(verGan?'<div class="dsc-s">'+notaGlobal+'</div>':'');
-      }else{ca.style.display="none";ca.innerHTML="";}
+      var av='';
+      // Aviso corto: cuánto se puede descontar (neto) y, si se pasa, la alerta.
+      var m=margenGlobal(window.carrito);
+      if(m){
+        // Dos datos: cuánto se gana sin descuento y cuánto se puede descontar sin bajar del costo.
+        if(verGan){
+          var det=[];
+          if(m.hayEq)det.push('Equipos '+fmt(m.eqBase));
+          if(m.hayMat)det.push('Materiales '+fmt(m.matBase));
+          av+='<div class="dsc-s">Tu ganancia sin descuento</div><div class="cy-max">'+det.join(' + ')+(det.length>1?' = <b>'+fmt(m.eqBase+m.matBase)+'</b>':'')+'</div>';
+        }
+        var conEq=equiposConCosto(window.carrito),u=unidadGlobal();
+        av+='<div class="cy-max">Puedes poner hasta <b>'+m.ptsTope+u+'</b>'+(conEq?' · el cliente ve −'+fmtPct(pctDelGlobal(m.ptsTope,window.carrito))+' %':'')+'</div>';
+        if(conEq&&t.cyberPct>0){
+          var nE=0,cE=0;
+          window.carrito.forEach(function(x){var k=x.esEquipo?costoLinea(x):0;if(!(k>0))return;var q=x.cant||1;cE+=k*q;nE+=x.neto*q*(1-(x.disc||0)/100)-montoGlobalLinea(x,t.cyberPct);});
+          av+='<div class="cy-max">Con '+t.cyberPct+u+': el cliente ve −'+fmtPct(t.pctGlobal)+' %'+(verGan?' · tu equipo queda en '+fmtPct((nE-cE)/cE*100)+' %':'')+'</div>';
+        }
+        if(t.dM>m.tope+1)av+='<div class="cy-alerta">⚠ Te pasaste'+(verGan?' por '+fmt(t.dM-m.tope):'')+': hay líneas bajo el costo o descuentas más de lo que ganas.</div>';
+      }
+      if(cs){var un=equiposConCosto(window.carrito)?' pts':' %';
+        [].forEach.call(cs.options,function(o){if(o.value!=="0")o.textContent=o.value+un+' de descuento';});}
+      ca.style.display=av?"":"none";
+      ca.innerHTML=av;
     }
-    if(bajas)h+='<div class="mg-aviso">⚠ '+bajas+(bajas===1?' línea de equipo deja':' líneas de equipo dejan')+' menos de '+fmtPct(pisoGanancia())+' % de ganancia sobre el costo (tu mínimo).</div>';
+    if(bajas)h+='<div class="mg-aviso">⚠ '+bajas+(bajas===1?' línea queda':' líneas quedan')+' bajo el costo.</div>';
     if(totCosto>0){
-      h+='<div class="mg-fila"><span>'+(verGan?'Ganancia en equipos: <b>'+fmt(totGan)+'</b> ('+(totGan/totCosto*100).toFixed(1).replace(".",",")+' % sobre costo)':'Ganancia de equipos oculta')+'</span>'
+      h+='<div class="mg-fila"><span>'+(verGan?'Ganancia en '+que+': <b>'+fmt(totGan)+'</b> ('+(totGan/totCosto*100).toFixed(1).replace(".",",")+' % sobre costo)':'Ganancia de '+que+' oculta')+'</span>'
         +'<button type="button" id="mg-ver">'+(verGan?'Ocultar':'Mostrar')+' cifras</button></div>';
     }
     box.innerHTML=h;
@@ -7861,7 +8400,7 @@ if("serviceWorker" in navigator){
         costo:getCosto(p),pct:gPct(p)};
     });
     LISTAS.forEach(function(l){
-      (window[l[1]]||[]).forEach(function(i){m[l[2]+"|"+i.id]={sec:l[2],nombre:i.nombre,precio:i.precio};});
+      (window[l[1]]||[]).forEach(function(i){m[l[2]+"|"+i.id]={sec:l[2],nombre:i.nombre,precio:i.precio,costo:i.costo,pct:i.pct};});
     });
     return m;
   }
@@ -7944,7 +8483,7 @@ if("serviceWorker" in navigator){
     var NOM={costo:"Costo",pct:"% ganancia",precio:"Precio neto"};
     cont.innerHTML=h.slice(0,150).map(function(x){
       var esPct=x.c==="pct";
-      var f=function(v){return esPct?v+" %":fmt(v);};
+      var f=function(v){return esPct?fmtPct(v)+" %":fmt(v);};
       var delta=(!esPct&&x.a>0)?((x.d-x.a)/x.a*100):null;
       var sube=x.d>x.a;
       return '<div class="hist-f"><div style="min-width:0"><div class="adm-r-t">'+esc(x.n)+'</div>'
@@ -7985,6 +8524,7 @@ if("serviceWorker" in navigator){
     Object.keys(cards).forEach(function(x){cards[x].style.display=(x===k)?"":"none";});
     var body=cards[k].querySelector('[id^="adm-"][id$="-body"]');
     if(body&&body.style.display==="none"&&k!=="hist")toggleAdmSec(k);
+    ajustarAreasAdm(cards[k]);
     ITEMS.forEach(function(it){if(it.k){var b=el("adm-nav-"+it.k);if(b)b.classList.toggle("on",it.k===k);}});
     if(k==="hist"){pintarHist();sincronizar();}
     if(irArriba)window.scrollTo({top:0,behavior:"smooth"});
