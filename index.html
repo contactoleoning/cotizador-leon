@@ -2369,14 +2369,64 @@ function ponerTopeXHR(xhr, alFallar, ms){
 
 // fetch con tope real: sin AbortController, un fetch colgado no se resuelve
 // jamas y deja la promesa (y a quien la espera) en el aire.
-function fetchConTope(url, ms){
-  if(typeof AbortController === "undefined") return fetch(url);
+function fetchConTope(url, ms, opciones){
+  if(typeof AbortController === "undefined") return fetch(url, opciones);
   var ctrl = new AbortController();
   var t = setTimeout(function(){ ctrl.abort(); }, ms || TOPE_RED_MS);
-  return fetch(url, {signal: ctrl.signal}).then(function(res){
+  return fetch(url, Object.assign({}, opciones, {signal: ctrl.signal})).then(function(res){
     clearTimeout(t); return res;
   }, function(err){
     clearTimeout(t); throw err;
+  });
+}
+
+// ── Sesion para el Apps Script ──────────────────────────────────────────
+// Cuando el script (o esta misma funcion) rechaza por la sesion, el error trae
+// "codigo". Eso significa que NO se leyo ni se escribio nada, asi que repetir
+// la llamada es seguro.
+function errorGAS(codigo){
+  var e=new Error("Apps Script: "+codigo); e.codigo=codigo; return e;
+}
+function gasToken(renovar){
+  var u=null;
+  try{u=firebase.auth().currentUser;}catch(e){}
+  if(!u||u.isAnonymous)return Promise.reject(errorGAS("SIN_SESION"));
+  return u.getIdToken(!!renovar).catch(function(e){
+    throw errorGAS(e&&e.code==="auth/network-request-failed"?"VERIFICACION_NO_DISPONIBLE":"SESION_INVALIDA");
+  });
+}
+// Rechazos que se pueden arreglar solos con un token nuevo o esperando un poco.
+function gasReintentable(codigo){
+  return codigo==="SESION_INVALIDA"||codigo==="VERIFICACION_NO_DISPONIBLE";
+}
+// Rechazos que no se arreglan insistiendo: falta entrar, o no hay permiso.
+function gasFaltaSesion(codigo){
+  return codigo==="SIN_SESION"||codigo==="SESION_INVALIDA"||codigo==="USUARIO_NO_AUTORIZADO";
+}
+function gasMotivo(codigo){
+  if(codigo==="USUARIO_NO_AUTORIZADO")return "Tu usuario no está autorizado en el servidor de Google. Avísale a Isaac.";
+  if(gasFaltaSesion(codigo))return "Tu sesión se cerró. Vuelve a entrar con tu correo e intenta de nuevo.";
+  return "";
+}
+// Todas las lecturas pasan por aca. Van por POST para que la sesion viaje en el
+// cuerpo y no en la direccion. "No encontrada" llega normal, como {error:...};
+// un rechazo o una pagina de error de Google terminan en el catch.
+function gasLeer(params, ms, esReintento){
+  return gasToken(esReintento).then(function(token){
+    return fetchConTope(GAS_URL, ms, {
+      method:"POST",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(Object.assign({},params,{idToken:token}))
+    });
+  }).then(function(r){
+    if(!r.ok)throw new Error("El servidor de Google respondio "+r.status);
+    return r.json();
+  }).then(function(d){
+    if(d&&d.codigo)throw errorGAS(d.codigo);
+    return d;
+  }).catch(function(e){
+    if(esReintento||!e||!gasReintentable(e.codigo))throw e;
+    return new Promise(function(ok){setTimeout(ok,1500);}).then(function(){return gasLeer(params,ms,true);});
   });
 }
 
@@ -2419,75 +2469,52 @@ function buscarCotizacion(){
   if(!GAS_URL){res.innerHTML="<div style=\'color:#e67e22;font-size:14px\'>Servidor no configurado.</div>";return;}
   res.innerHTML="<div style=\'color:var(--txt2);font-size:14px\'>Buscando...</div>";
 
-  var xhr=new XMLHttpRequest();
-  // Sin tope, si la planilla no responde el cuadro se queda en "Buscando..."
-  // para siempre y parece que la cotizacion no existe.
-  ponerTopeXHR(xhr, function(){
-    res.innerHTML="<div style='color:#e67e22;font-size:14px'>La planilla no respondió a tiempo. Revisa tu conexión e intenta de nuevo.</div>";
-  });
-  xhr.open("GET", GAS_URL+"?nro="+encodeURIComponent(nro)+"&key="+encodeURIComponent(GAS_KEY), true);
-  xhr.onreadystatechange=function(){
-    if(xhr.readyState===4){
-      if(xhr.status>=200&&xhr.status<300){
-        var data;
-        try{data=JSON.parse(xhr.responseText);}catch(e){data=null;}
-        if(!data||data.error){
-          res.innerHTML="<div style=\'color:#e74c3c;font-size:14px\'>No se encontró la cotización N°"+esc(nro)+".</div>";
-          return;
-        }
-        var linkBtn=data.link?
-          "<a href='"+esc(data.link)+"' target='_blank' style='display:inline-block;background:var(--acc);color:#1a1a1a;font-weight:700;padding:9px 18px;border-radius:6px;text-decoration:none;font-size:14px;margin-right:8px'>📄 Ver PDF</a>":"";
-        var waBtn="";
-        if(data.link){
-          var msg=mensajeCotizacionWA({
-            nombre:data.nombre, empresa:false, nro:data.nro, total:parseFloat(data.total)||0, link:data.link,
-            servicios:data.items, vendedor:data.vendedor,
-            descPct:(parseFloat(data.subtotal)>0&&parseFloat(data.descuento)>0)?Math.round(parseFloat(data.descuento)*100/parseFloat(data.subtotal)):0
-          });
-          waBtn="<a href='https://wa.me/?text="+encodeURIComponent(msg)+"' target='_blank' style='display:inline-block;background:#25d366;color:#073b22;font-weight:700;padding:9px 18px;border-radius:6px;text-decoration:none;font-size:14px'>📲 Reenviar por WhatsApp</a>";
-        }
-        res.innerHTML="<div style='background:var(--bg3);border:2px solid var(--brd2);border-radius:var(--rs);padding:14px 16px'>"
-          +"<div style='font-size:16px;font-weight:700;color:var(--txt);margin-bottom:8px'>Cotización N° "+esc(data.nro)+"</div>"
-          +"<div style='font-size:14px;color:var(--txt2);line-height:1.7'>"
-          +"<b>Cliente:</b> "+esc(data.nombre||"—")+"<br>"
-          +"<b>Fecha:</b> "+esc(data.fecha||"—")+"<br>"
-          +"<b>Comuna:</b> "+esc(data.comuna||"—")+"<br>"
-          +"<b>Ítems:</b> "+esc(data.items||"—")+"<br>"
-          +"<b>Total:</b> "+fmt(parseFloat(data.total)||0)+"<br>"
-          +"<b>Estado:</b> "+esc(data.estado||"Pendiente")
-          +(data.vendedor?"<br><b>Vendedor:</b> "+esc(data.vendedor):"")
-          +"</div>"
-          +(data.link?"<div style='margin-top:12px'>"+linkBtn+waBtn+"</div>":"<div style='margin-top:10px;font-size:13px;color:var(--txt3)'>Esta cotización no tiene PDF guardado (se generó solo para imprimir).</div>")
-          +"</div>";
-      }else{
-        res.innerHTML="<div style=\'color:#e74c3c;font-size:14px\'>Error al buscar. Intenta de nuevo.</div>";
-      }
+  // gasLeer trae tope: sin el, si la planilla no responde el cuadro se queda en
+  // "Buscando..." para siempre y parece que la cotizacion no existe.
+  gasLeer({action:"buscar",nro:nro}).then(function(data){
+    if(!data||data.error){
+      res.innerHTML="<div style=\'color:#e74c3c;font-size:14px\'>No se encontró la cotización N°"+esc(nro)+".</div>";
+      return;
     }
-  };
-  xhr.onerror=function(){res.innerHTML="<div style=\'color:#e74c3c;font-size:14px\'>Sin conexión. Intenta de nuevo.</div>";};
-  xhr.send();
+    var linkBtn=data.link?
+      "<a href='"+esc(data.link)+"' target='_blank' style='display:inline-block;background:var(--acc);color:#1a1a1a;font-weight:700;padding:9px 18px;border-radius:6px;text-decoration:none;font-size:14px;margin-right:8px'>📄 Ver PDF</a>":"";
+    var waBtn="";
+    if(data.link){
+      var msg=mensajeCotizacionWA({
+        nombre:data.nombre, empresa:false, nro:data.nro, total:parseFloat(data.total)||0, link:data.link,
+        servicios:data.items, vendedor:data.vendedor,
+        descPct:(parseFloat(data.subtotal)>0&&parseFloat(data.descuento)>0)?Math.round(parseFloat(data.descuento)*100/parseFloat(data.subtotal)):0
+      });
+      waBtn="<a href='https://wa.me/?text="+encodeURIComponent(msg)+"' target='_blank' style='display:inline-block;background:#25d366;color:#073b22;font-weight:700;padding:9px 18px;border-radius:6px;text-decoration:none;font-size:14px'>📲 Reenviar por WhatsApp</a>";
+    }
+    res.innerHTML="<div style='background:var(--bg3);border:2px solid var(--brd2);border-radius:var(--rs);padding:14px 16px'>"
+      +"<div style='font-size:16px;font-weight:700;color:var(--txt);margin-bottom:8px'>Cotización N° "+esc(data.nro)+"</div>"
+      +"<div style='font-size:14px;color:var(--txt2);line-height:1.7'>"
+      +"<b>Cliente:</b> "+esc(data.nombre||"—")+"<br>"
+      +"<b>Fecha:</b> "+esc(data.fecha||"—")+"<br>"
+      +"<b>Comuna:</b> "+esc(data.comuna||"—")+"<br>"
+      +"<b>Ítems:</b> "+esc(data.items||"—")+"<br>"
+      +"<b>Total:</b> "+fmt(parseFloat(data.total)||0)+"<br>"
+      +"<b>Estado:</b> "+esc(data.estado||"Pendiente")
+      +(data.vendedor?"<br><b>Vendedor:</b> "+esc(data.vendedor):"")
+      +"</div>"
+      +(data.link?"<div style='margin-top:12px'>"+linkBtn+waBtn+"</div>":"<div style='margin-top:10px;font-size:13px;color:var(--txt3)'>Esta cotización no tiene PDF guardado (se generó solo para imprimir).</div>")
+      +"</div>";
+  }).catch(function(e){
+    var m=gasMotivo(e&&e.codigo)||(e&&e.name==="AbortError"
+      ?"La planilla no respondió a tiempo. Revisa tu conexión e intenta de nuevo."
+      :"No se pudo buscar. Revisa tu conexión e intenta de nuevo.");
+    res.innerHTML="<div style='color:#e67e22;font-size:14px'>"+m+"</div>";
+  });
 }
 
 function cargarExtremosCotizaciones(){
   var el=document.getElementById("extremos-cot");
   if(!el||!GAS_URL)return;
-  var xhr=new XMLHttpRequest();
-  ponerTopeXHR(xhr, function(){ el.textContent=""; });
-  xhr.open("GET", GAS_URL+"?action=extremos&key="+encodeURIComponent(GAS_KEY), true);
-  xhr.onreadystatechange=function(){
-    if(xhr.readyState===4){
-      if(xhr.status>=200&&xhr.status<300){
-        var data;
-        try{data=JSON.parse(xhr.responseText);}catch(e){data=null;}
-        if(data&&(data.primera||data.ultima)){
-          el.textContent="Primera: N° "+(data.primera||"—")+"  ·  Última: N° "+(data.ultima||"—");
-        }else{
-          el.textContent="";
-        }
-      }
-    }
-  };
-  xhr.send();
+  gasLeer({action:"extremos"}).then(function(data){
+    el.textContent=(data&&(data.primera||data.ultima))
+      ?"Primera: N° "+(data.primera||"—")+"  ·  Última: N° "+(data.ultima||"—"):"";
+  }).catch(function(){el.textContent="";});
 }
 
 // Cada cuanto tocaria la proxima mantencion, segun lo que ya sabemos de la
@@ -2882,8 +2909,7 @@ function traerEnlacesPDF(acciones,progreso,listo){
     while(nros.length&&enVuelo<MAX){
       (function(n){
         enVuelo++;
-        fetchConTope(GAS_URL+"?nro="+encodeURIComponent(n)+"&key="+encodeURIComponent(GAS_KEY))
-          .then(function(res){return res.json();})
+        gasLeer({action:"buscar",nro:n})
           .then(function(d){
             var l=(d&&!d.error&&d.link&&/^https:\/\//.test(String(d.link)))?String(d.link):"";
             if(l)porNro[n].forEach(function(a){a.link=l;});
@@ -2988,8 +3014,7 @@ function agregarCotizacionAlIndicador(nro){
     if(!token){alert("Necesitas sesión iniciada.");return;}
     // 1) El PDF que se mandó: el servidor guarda el enlace de Drive por número.
     var pedirLink=GAS_URL
-      ? fetchConTope(GAS_URL+"?nro="+encodeURIComponent(r.nro)+"&key="+encodeURIComponent(GAS_KEY))
-          .then(function(res){return res.json();})
+      ? gasLeer({action:"buscar",nro:r.nro})
           .then(function(d){return (d&&!d.error&&d.link&&/^https:\/\//.test(String(d.link)))?String(d.link):"";})
           .catch(function(){return "";})
       : Promise.resolve("");
@@ -4020,9 +4045,9 @@ function generarYSubirPDF(P, onDone, onError){
           registrarCotizacion(P);
           iframe.remove();
           if(onDone)onDone(link);
-        }, function(){
+        }, function(codigo){
           iframe.remove();
-          if(onError)onError();
+          if(onError)onError(codigo);
         });
       });
     }).catch(function(err){
@@ -4102,11 +4127,11 @@ function enviarWhatsApp(){
     hideLoader();
     if(waWin&&!waWin.closed){ waWin.location.href=wa; }
     else{ window.open(wa,"_blank"); }
-  }, function(){
+  }, function(codigo){
     clearInterval(ivEspera);
     hideLoader();
     if(waWin&&!waWin.closed)waWin.close();
-    alert("No se pudo subir el PDF a Drive. Revisa tu conexión e intenta de nuevo.");
+    alert("No se pudo subir el PDF a Drive. "+(gasMotivo(codigo)||"Revisa tu conexión e intenta de nuevo."));
   });
 }
 
@@ -4194,12 +4219,10 @@ function mostrarToastPrecios(cambios){
 // EVENT LISTENERS - no inline onclick
 // === CONTADOR COMPARTIDO EN LA NUBE (via Apps Script, que a su vez habla con JSONBin.io) ===
 var GAS_URL="https://script.google.com/macros/s/AKfycbz9SbmsjWXY1Bh6375DfslTdPdOx9e2_q9X4PvvBu_9kxlOkNtGM0OtM7r7-xvH2ik-NA/exec";
-// Clave compartida que exige el script de Apps Script (doGet/doPost) --
-// sin esto, cualquiera con la URL podia leer o insertar cotizaciones sin
-// ninguna autenticacion. La clave de JSONBin.io en si ya NO vive aca --
-// quedo solo del lado del servidor (Propiedades del script en Apps
-// Script), porque antes estaba expuesta en este mismo archivo publico.
-var GAS_KEY="931ae6fd8b05dcadb18b09244161efa5b2723997bca3097d";
+// El script exige la sesion de quien entro con su correo (ver gasToken): la
+// valida con Firebase y revisa que la persona este autorizada. Antes se
+// mandaba una clave fija que estaba a la vista en este mismo archivo. La clave
+// de JSONBin.io vive solo del lado del servidor (Propiedades del script).
 
 // Variante de la cotizacion actual (A, B, C...). Vive aparte del correlativo:
 // el N° base no avanza al crear una variante, solo cambia la letra.
@@ -4258,12 +4281,41 @@ function setSyncStatus(ok){
   lbl.textContent=ok?"sincronizado":"sin conexión";
 }
 
-function loadNro(){loadCloudData();}
-function loadCloudData(intento){
-  intento = intento || 0;
+// La nube se lee recien cuando hay sesion, porque el script la exige. Hay dos
+// cosas que esperar -- que la app termine de armarse (loadNro) y que Firebase
+// confirme quien entro (nubeAlEntrar)-- y pueden llegar en cualquier orden.
+var _appLista=false, _nubeConSesion=false, _nubeCargada=false, _nubePendiente=false;
+function nroLocal(){
   var local=parseInt(localStorage.getItem("cot_nro")||"1")||1;
   if(corregirNro180(local))local=173;
   setNroUI(local);
+  return local;
+}
+function loadNro(){
+  _appLista=true;
+  if(_nubeConSesion||!GAS_URL){nubeSincronizar();return;}
+  nroLocal();
+  setSyncSinSesion();
+}
+function nubeAlEntrar(){
+  _nubeConSesion=true;
+  if(_appLista)nubeSincronizar();
+}
+function nubeAlSalir(){_nubeConSesion=false;}
+// Si un guardado quedo afuera porque la sesion se cerro, va primero: leer antes
+// la nube pisaria ese cambio con el valor viejo.
+function nubeSincronizar(){
+  if(_nubePendiente)saveCloudData();
+  else if(!_nubeCargada)loadCloudData();
+}
+function setSyncSinSesion(){
+  var dot=document.getElementById("sync-dot"),lbl=document.getElementById("sync-lbl");
+  if(dot)dot.style.background="#e67e22";
+  if(lbl)lbl.textContent="esperando sesión";
+}
+function loadCloudData(intento){
+  intento = intento || 0;
+  var local=nroLocal();
   if(!GAS_URL){
     document.getElementById("sync-dot").style.background="#e67e22";
     document.getElementById("sync-lbl").textContent="sin configurar";
@@ -4275,17 +4327,11 @@ function loadCloudData(intento){
   // terminar bien, y quedaba "sin conexión" con la red perfecta. Ademas corre
   // UNA sola vez al cargar y no se reintentaba nunca: un tropiezo puntual
   // dejaba el punto rojo hasta recargar la pagina a mano.
-  fetchConTope(GAS_URL+"?action=loadCloud&key="+encodeURIComponent(GAS_KEY), 60000)
-  .then(function(r){
-    // Google devuelve intermitentemente una pagina HTML de error 404 en vez de
-    // la respuesta del Apps Script -- medido el 2026-08-19: 1 de cada 5
-    // llamadas. Sin este control, ese HTML llegaba igual a r.json(), que
-    // reventaba al parsear y caia en el .catch por accidente. Mejor decirlo
-    // claro: es un fallo de ruteo de Google, no un problema de datos, y se
-    // resuelve reintentando.
-    if(!r.ok) throw new Error("El servidor de Google respondio "+r.status);
-    return r.json();
-  })
+  //
+  // Google devuelve intermitentemente una pagina HTML de error 404 en vez de la
+  // respuesta del Apps Script -- medido el 2026-08-19: 1 de cada 5 llamadas.
+  // gasLeer lo convierte en error, y se resuelve reintentando.
+  gasLeer({action:"loadCloud"}, 60000)
   .then(function(data){
     var rec=data.record;
     var varLocalReg=ov[COT_VAR_ID];
@@ -4387,14 +4433,17 @@ function loadCloudData(intento){
     //
     // El Apps Script sigue guardando el historial de PDFs y los catalogos:
     // eso no se toco.
+    _nubeCargada=true;
     setSyncStatus(true);
     filtrar();
     // Precios, listas y nombres ya estan al dia: se sincroniza lo que haya en
     // el carrito (equipos y todas las demas lineas) con lo que trajo la nube.
     refrescarPreciosCarrito();
   })
-  .catch(function(){
+  .catch(function(e){
     setNroUI(local);
+    // Sin sesion no sirve insistir: se carga sola al volver a entrar.
+    if(e&&gasFaltaSesion(e.codigo)){setSyncSinSesion();return;}
     // Antes de declarar "sin conexión" se reintenta un par de veces con espera
     // creciente: el Apps Script suele responder al segundo intento cuando
     // estaba dormido, y decir "sin conexión" con la red buena hace desconfiar
@@ -4653,16 +4702,12 @@ function saveCloudData(intento){
   // tenía una copia más vieja en memoria, esta escritura no la borra.
   // Tope largo (60 s) y no el generico: esta es la misma llamada lenta de
   // loadCloudData, medida entre 10 y 48 s.
-  fetchConTope(GAS_URL+"?action=loadCloud&key="+encodeURIComponent(GAS_KEY), 60000)
-    .then(function(r){
-      // Sin este control, la pagina 404 de Google llegaba a r.json(), reventaba
-      // al parsear y caia en el catch de abajo -- que antes escribia la nube
-      // SIN fusionar. Ver el comentario del catch.
-      if(!r.ok) throw new Error("El servidor de Google respondio "+r.status);
-      return r.json();
-    })
+  gasLeer({action:"loadCloud"}, 60000)
     .then(function(data){
-      var rec=(data&&data.record)||{};
+      // Sin "record" la respuesta es un error (de JSONBin o del script), no una
+      // nube vacia. Seguir de largo guardaria sin fusionar y pisaria catalogos.
+      if(!data||!data.record||typeof data.record!=="object")throw new Error("La nube no devolvio datos");
+      var rec=data.record;
       ov[ELIM_ID]=unirLapidas(rec.ov&&rec.ov[ELIM_ID]).out;
       postToGAS(
         {action:"saveCloud",nro:nro,
@@ -4676,11 +4721,22 @@ function saveCloudData(intento){
           tras_list:filtrarVivos("tras",mergeById(TRAS_LIST,rec.tras_list)),
           // reg_list ya no viaja: el registro vive en Firebase.
           },
-        function(){setSyncStatus(true);},
-        function(){setSyncStatus(false);}
+        function(){
+          _nubePendiente=false;
+          setSyncStatus(true);
+          if(!_nubeCargada)loadCloudData();
+        },
+        function(codigo){
+          if(gasFaltaSesion(codigo)){_nubePendiente=true;setSyncSinSesion();}
+          else setSyncStatus(false);
+        }
       );
     })
-    .catch(function(){
+    .catch(function(e){
+      // Se cerro la sesion: el cambio sigue en este equipo y se sube solo al
+      // volver a entrar (nubeSincronizar), mientras no se cierre la pagina.
+      if(e&&gasFaltaSesion(e.codigo)){_nubePendiente=true;setSyncSinSesion();return;}
+
       // ANTES aca se posteaba la configuracion local SIN FUSIONAR, y eso pisaba
       // la nube: lo que otro equipo hubiera agregado al catalogo mientras tanto
       // se borraba. Y como igual llamaba setSyncStatus(true), un guardado que
@@ -4700,8 +4756,23 @@ function saveCloudData(intento){
     });
 }
 
-function postToGAS(payload, onDone, onError, intento){
+// onError recibe el "codigo" del rechazo cuando el problema es la sesion.
+function postToGAS(payload, onDone, onError, intento, renovado){
   if(!GAS_URL){if(onError)onError();return;}
+  // Un rechazo por sesion se repite UNA vez con token nuevo: consta que el
+  // script no guardo nada, asi que no puede dejar filas ni PDF repetidos.
+  function rechazo(codigo){
+    if(!renovado&&gasReintentable(codigo)){
+      setTimeout(function(){ postToGAS(payload, onDone, onError, intento, true); }, 1500);
+      return;
+    }
+    if(onError)onError(codigo);
+  }
+  gasToken(renovado).then(function(token){
+    enviarAGAS(token, payload, onDone, onError, intento, renovado, rechazo);
+  }, function(e){ rechazo(e&&e.codigo); });
+}
+function enviarAGAS(token, payload, onDone, onError, intento, renovado, rechazo){
   intento = intento || 0;
   var xhr=new XMLHttpRequest();
   xhr.open("POST", GAS_URL, true);
@@ -4730,7 +4801,7 @@ function postToGAS(payload, onDone, onError, intento){
   function fallo(status){
     var seguroReintentar = (status===404 || status===0 || (status>=500 && status<600));
     if(seguroReintentar && intento<2){
-      setTimeout(function(){ postToGAS(payload, onDone, onError, intento+1); }, (intento+1)*2000);
+      setTimeout(function(){ postToGAS(payload, onDone, onError, intento+1, renovado); }, (intento+1)*2000);
       listo=true;   // esta vuelta ya se cedio al reintento
       return;
     }
@@ -4739,13 +4810,23 @@ function postToGAS(payload, onDone, onError, intento){
   xhr.onreadystatechange=function(){
     if(xhr.readyState===4){
       if(listo)return;
-      if(xhr.status>=200&&xhr.status<400) terminar(true, xhr.responseText);
+      if(xhr.status>=200&&xhr.status<400){
+        // El script siempre responde 200, tambien cuando rechaza. Sin mirar el
+        // contenido, un rechazo pasaba por guardado y su texto por enlace.
+        var texto=String(xhr.responseText||"").trim(), d=null;
+        if(texto.charAt(0)==="{"){try{d=JSON.parse(texto);}catch(e){}}
+        if(d&&d.codigo){ listo=true; rechazo(d.codigo); }
+        // Pagina de error de Google, {error} del script o {message} de JSONBin.
+        // No se reintenta: no se sabe hasta donde alcanzo a llegar.
+        else if(texto.charAt(0)==="<"||(d&&(d.error||(d.message&&!d.record)))) terminar(false);
+        else terminar(true, texto);
+      }
       else fallo(xhr.status);
     }
   };
   xhr.onerror=function(){ if(!listo) fallo(0); };
   xhr.ontimeout=function(){ terminar(false); };
-  xhr.send(JSON.stringify(Object.assign({},payload,{key:GAS_KEY})));
+  xhr.send(JSON.stringify(Object.assign({},payload,{idToken:token})));
 }
 
 function saveQuoteRecord(data){
@@ -5379,8 +5460,7 @@ function completarDesdeHistorial(faltan, listo){
     while(pendientes.length && enVuelo<MAX){
       (function(r){
         enVuelo++;
-        fetchConTope(GAS_URL+"?nro="+encodeURIComponent(r.nro)+"&key="+encodeURIComponent(GAS_KEY))
-          .then(function(res){return res.json();})
+        gasLeer({action:"buscar",nro:r.nro})
           .then(function(d){
             if(d&&!d.error){
               // La planilla puede devolver "#ERROR!" en una celda con formula
@@ -5477,8 +5557,7 @@ function corregirDesdeLaPlanilla(){
     while(porRevisar.length && enVuelo<MAX){
       (function(r){
         enVuelo++;
-        fetchConTope(GAS_URL+"?nro="+encodeURIComponent(r.nro)+"&key="+encodeURIComponent(GAS_KEY))
-          .then(function(res){return res.json();})
+        gasLeer({action:"buscar",nro:r.nro})
           .then(function(d){
             if(!d)return;
             if(d.error){
@@ -5833,8 +5912,7 @@ function cliElegirCotizacion(g){
 function cliEnlazarPDF(msg,nro){
   if(!GAS_URL)return;
   var texto=msg.textContent;
-  fetchConTope(GAS_URL+"?nro="+encodeURIComponent(nro)+"&key="+encodeURIComponent(GAS_KEY))
-    .then(function(r){return r.json();})
+  gasLeer({action:"buscar",nro:nro})
     .then(function(data){
       if(msg.textContent!==texto)return; // ya se eligió otro cliente
       var link=data&&!data.error?String(data.link||"").trim():"";
@@ -7631,12 +7709,14 @@ firebase.auth().onAuthStateChanged(function(user){
   var ov=document.getElementById('lock-overlay');
   if(user&&!user.isAnonymous&&!leonSesionPermitida())user=null;
   if(user&&!user.isAnonymous){
+    nubeAlEntrar();
     cargarRolUsuario(user,function(){
       if(ov)ov.style.display='none';
       cargarRegDeFirebase();
     });
   }else{
     LEON_USUARIO=null;_fbIdToken=null;
+    nubeAlSalir();
     if(ov){
       ov.style.display='flex';
       document.getElementById('lock-input').value='';
