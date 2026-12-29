@@ -3585,9 +3585,51 @@ function copiarWA(){}
 // Todo el estilo va en línea: al hacer el PDF esta hoja se copia fuera de su
 // documento y pierde los <style>.
 function llevaEquipos(){
-  return carrito.some(function(p){
+  return equiposDelCarrito().length>0;
+}
+// Aviso "¿Confirmaste el stock hoy?" antes de generar o enviar una cotización con
+// equipos. Es un cuadro propio y no confirm(): la pestaña de WhatsApp se abre
+// dentro del clic en "Sí", y tras un confirm() largo el navegador podría
+// bloquearla. Si ya se respondió que sí para la misma cotización, los mismos
+// equipos y el mismo día, no se repite.
+var _stockOk="";
+function equiposDelCarrito(){
+  return carrito.filter(function(p){
     return !!(p&&(p.esEquipo||(p.ref&&PACK_LIST.some(function(k){return k.id===p.ref.id;}))));
   });
+}
+function claveStock(){
+  return [hoyISO(),document.getElementById("nro").value.trim()].concat(equiposDelCarrito().map(function(p){
+    return p.desc+"|"+(p.prov||"")+"|"+(p.cant||1);
+  })).join("~");
+}
+function cerrarAvisoStock(){var o=document.getElementById("stock-aviso");if(o)o.remove();}
+function conStockConfirmado(seguir){
+  var eq=equiposDelCarrito();
+  if(!eq.length||_stockOk===claveStock()){seguir();return;}
+  cerrarAvisoStock();
+  var o=document.createElement("div");
+  o.id="stock-aviso";
+  o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-labelledby","stock-tit");
+  o.style.cssText="position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px";
+  var filas=eq.map(function(p){
+    var fila=p.esEquipo?CAT.find(function(x){return x.id===p.cod;}):null;
+    return "<div style='padding:8px 0;border-top:1px solid var(--brd);font-size:15px;color:var(--txt)'><b>"+(p.cant||1)+" ×</b> "+esc(p.desc)
+      +(p.prov?"<div style='font-size:13px;color:var(--txt2)'>Proveedor: "+esc(String(p.prov).trim())+"</div>":"")
+      +(fila&&esAgotado(fila)?"<div style='font-size:13px;font-weight:700;color:var(--red)'>Marcado como AGOTADO</div>":"")+"</div>";
+  }).join("");
+  o.innerHTML="<div style='background:var(--bg2);border:1px solid var(--brd2);border-radius:var(--r);padding:20px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto'>"
+    +"<div id='stock-tit' style='font-size:20px;font-weight:700;color:var(--txt);margin-bottom:6px'>¿Confirmaste el stock hoy?</div>"
+    +"<div style='font-size:14px;color:var(--txt2);line-height:1.5;margin-bottom:10px'>Pregúntale al proveedor antes de enviar la cotización, y otra vez antes de cobrar.</div>"
+    +filas
+    +"<button type='button' id='stock-si' style='width:100%;margin-top:14px;padding:13px;border:none;border-radius:var(--rs);background:var(--acc);color:var(--bg);font-size:16px;font-weight:700;cursor:pointer'>Sí, hay stock</button>"
+    +"<button type='button' id='stock-no' style='width:100%;margin-top:8px;padding:13px;border:1px solid var(--brd2);border-radius:var(--rs);background:transparent;color:var(--txt);font-size:16px;cursor:pointer'>Todavía no, volver</button>"
+    +"</div>";
+  document.body.appendChild(o);
+  document.getElementById("stock-si").addEventListener("click",function(){_stockOk=claveStock();cerrarAvisoStock();seguir();});
+  document.getElementById("stock-no").addEventListener("click",cerrarAvisoStock);
+  o.addEventListener("keydown",function(e){if(e.key==="Escape")cerrarAvisoStock();});
+  document.getElementById("stock-no").focus();
 }
 function hojaCondiciones(nro){
   var C="color:#1a1a1a;";
@@ -7382,8 +7424,8 @@ document.addEventListener("DOMContentLoaded", function(){
   document.getElementById("btnagregarmateriales").addEventListener("click",agregarMaterialesSolo);
   document.getElementById("btnagregarextras").addEventListener("click",agregarExtraSola);
   document.getElementById("btnagregartraslado").addEventListener("click",agregarTraslado);
-  document.getElementById("btnpdf").addEventListener("click",genPDF);
-  var _bwa=document.getElementById("btnwa");if(_bwa)_bwa.addEventListener("click",enviarWhatsApp);
+  document.getElementById("btnpdf").addEventListener("click",function(){conStockConfirmado(genPDF);});
+  var _bwa=document.getElementById("btnwa");if(_bwa)_bwa.addEventListener("click",function(){conStockConfirmado(enviarWhatsApp);});
   var _bind=document.getElementById("btnindicador");if(_bind)_bind.addEventListener("click",enviarAIndicador);
   var _bnuevacot=document.getElementById("btnnuevacot");if(_bnuevacot)_bnuevacot.addEventListener("click",nuevaCotizacion);
   var _bnuevavar=document.getElementById("btnnuevavar");if(_bnuevavar)_bnuevavar.addEventListener("click",nuevaVariante);
